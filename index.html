@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renukoot Unit 08 - Daily Duty Tracker (21 Staff)</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1b2430;
+    --muted: #5b6777;
+    --border: #d8e0e8;
+    --primary: #0f4c81;
+    --accent: #198754;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 12px;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  .header {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    margin: 0 0 8px;
+    font-size: 18px;
+  }
+  .bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  input[type="date"], select, input[type="text"] {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13.5px;
+    background: #fff;
+    color: var(--text);
+    width: 100%;
+  }
+  input[type="date"] {
+    width: auto;
+  }
+  select:disabled, input:disabled {
+    background: #e9eef3;
+    color: #64748b;
+  }
+  .req-missing {
+    border: 2px solid #dc2626 !important;
+    background: #fef2f2 !important;
+  }
+  .req-hint {
+    color: #b91c1c;
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .outstation-q {
+    color: #0f4c81;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .duty-normal {
+    background: #ffffff !important;
+    color: var(--text) !important;
+  }
+  .duty-plain-black {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid var(--border) !important;
+    font-weight: 500;
+  }
+  .duty-work-green {
+    background: #dcfce7 !important;
+    border: 1.5px solid #16a34a !important;
+    color: #14532d !important;
+    font-weight: 600;
+  }
+  .duty-patrol-red {
+    background: #ffffff !important;
+    border: 2px solid #dc2626 !important;
+    color: var(--text) !important;
+    font-weight: 600;
+  }
+  .duty-chowkidar-blue {
+    background: #ffffff !important;
+    border: 2px solid #0284c7 !important;
+    color: var(--text) !important;
+    font-weight: 600;
+  }
+  .save-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 9999;
+  }
+  .save-modal-backdrop.open {
+    display: flex;
+  }
+  .save-modal-box {
+    background: #ffffff;
+    color: var(--text);
+    border-radius: 12px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+  }
+  .save-modal-head {
+    background: var(--primary);
+    color: #ffffff;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .save-modal-body {
+    padding: 12px 16px;
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .save-modal-row {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 5px 4px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .save-modal-row:last-child {
+    border-bottom: none;
+  }
+  .save-modal-foot {
+    padding: 10px 16px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .absent-name {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+    border: 1.5px solid #dc2626;
+    border-radius: 6px;
+    padding: 5px 8px;
+  }
+  .duty-absent-red {
+    background: #fee2e2 !important;
+    border: 1.5px solid #dc2626 !important;
+    color: #991b1b !important;
+    font-weight: 600;
+  }
+  .absent-gag {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 13px;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+  }
+  button {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .action-btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-save {
+    background: #2563EB;
+    color: #ffffff;
+    border: 1.5px solid #2563EB;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    padding: 8px 16px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+  }
+  .btn-save:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+  }
+  .btn-wa {
+    background: transparent;
+    color: #25D366;
+    border: 1.5px solid #25D366;
+    padding: 8px 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.2;
+  }
+  .btn-wa:hover {
+    background: rgba(37, 211, 102, 0.08);
+  }
+  .btn-wa svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+  .btn-print { background: #334155; color: #fff; }
+  .btn-copy { background: #0284c7; color: #fff; }
+  .btn-copy:disabled, .btn-wa:disabled, .action-btn-blurred {
+    opacity: 0.42;
+    filter: blur(0.8px);
+    cursor: not-allowed !important;
+    pointer-events: none;
+  }
+  .bold-list-box {
+    white-space: pre-wrap;
+    background: #f8fafc;
+    border: 1.5px solid #94a3b8;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .sec-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .col-head, .staff-row {
+    display: grid;
+    grid-template-columns: 28px 1.35fr 1fr 1fr 1.25fr;
+    gap: 6px;
+    align-items: center;
+  }
+  .col-head {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 0 0 6px;
+    border-bottom: 2px solid var(--border);
+  }
+  .staff-row {
+    padding: 7px 0;
+    border-bottom: 1px solid #eef2f6;
+    font-size: 13px;
+  }
+  .staff-row:last-child { border-bottom: none; }
+  .staff-row.is-off { background: #f8fafc; opacity: 0.92; }
+  .idx { color: var(--muted); font-weight: 600; }
+  .name { font-weight: 600; }
+  .name.aman-credit { font-weight: 500; }
+  .entry-deg-wm {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 500;
+    font-style: italic;
+    margin-left: 5px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .entry-sub-wm {
+    color: #94a3b8;
+    font-size: 10.5px;
+    font-weight: 400;
+    font-style: italic;
+    margin-top: 2px;
+    line-height: 1.3;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .site-footer {
+    text-align: center;
+    padding: 14px 10px 18px;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  .site-footer code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .summary-box {
+    white-space: pre-wrap;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .table-scroll { overflow-x: auto; }
+  table.pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 6px;
+  }
+  table.pdf-table th, table.pdf-table td {
+    border: 1px solid #94a3b8;
+    padding: 5px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.pdf-table th {
+    background: #e2e8f0;
+    font-weight: 700;
+  }
+  table.pdf-table td.num, table.pdf-table th.num {
+    text-align: center;
+    white-space: nowrap;
+  }
+  table.pdf-table td.row-label {
+    font-weight: 700;
+    white-space: nowrap;
+    background: #f8fafc;
+  }
+  .last-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+  .toggle-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .btn-toggle {
+    background: #e2e8f0;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+  }
+  .btn-toggle.active {
+    background: #0f4c81;
+    color: #ffffff;
+    border-color: #0f4c81;
+  }
+  .collapsible-body {
+    display: none;
+    margin-top: 8px;
+  }
+  .collapsible-body.open {
+    display: block;
+  }
+  .sec-click-btn {
+    background: #eef2f6;
+    color: #0f172a;
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+  .btn-name-duty {
+    background: #0f4c81;
+    color: #fff;
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 6px;
+  }
+  .name-duty-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .name-duty-box {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .name-duty-head {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--primary);
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .name-status-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 13px;
+  }
+  .name-status-item:last-child {
+    border-bottom: none;
+  }
+  .status-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    white-space: nowrap;
+  }
+  .status-pill.is-off-pill {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .loc-watermark {
+    color: #94a3b8;
+    font-weight: 500;
+    font-style: italic;
+    font-size: 12px;
+  }
+  .detail-list-box {
+    white-space: pre-wrap;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    margin-top: 10px;
+  }
+  @media (max-width: 720px) {
+    .col-head { display: none; }
+    .staff-row { grid-template-columns: 24px 1fr; }
+    table.pdf-table { font-size: 11px; }
+  }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .card { border: none; padding: 0; margin: 0 0 12px 0; }
+    .table-scroll { overflow: visible; }
+    .print-hide { display: none !important; }
+    .last-page-break { page-break-before: auto !important; break-before: auto !important; }
+    table.pdf-table { font-size: 10.5px; }
+    table.pdf-table th, table.pdf-table td { padding: 4px 5px; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="header no-print">
+    <h1>रेणुकूट Unit 08 — डेली ड्यूटी ट्रैकर (21 स्टाफ)</h1>
+    <div class="bar">
+      <input type="date" id="dutyDate">
+    </div>
+    <div id="statusMsg" class="note" style="color:#e2e8f0;"></div>
+  </div>
+
+  <div class="card no-print" id="entrySectionCard">
+    <div class="sec-title">
+      <span>ड्यूटी और ऑफ़-ड्यूटी एंट्री</span>
+      <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="btnEditDay" style="background:#0f4c81;color:#fff;display:none;" onclick="unlockDayForEdit()">एडिट करें</button>
+        <button type="button" id="btnResetOrRestoreDay" style="background:#b91c1c;color:#fff;" onclick="handleResetOrRestoreDay()">रिसेट</button>
+        <span id="totalBadge">Total: 21</span>
+      </span>
+    </div>
+    <div class="col-head">
+      <span>क्र.</span>
+      <span>नाम</span>
+      <span>1. स्थिति (On Duty / Off)</span>
+      <span>2. ड्यूटी (Mate / Keyman...)</span>
+      <span>3. किलोमीटर / लोकेशन</span>
+    </div>
+    <div id="staffList"></div>
+  </div>
+
+  <div class="card no-print" id="boldSectionCard">
+    <div class="sec-title">
+      <span>आज का उपस्थिति सारांश</span>
+      <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="savedDaysCount" class="note"></span>
+        <span class="action-btn-group">
+          <button type="button" class="btn-save" onclick="saveDay()">सेव करें</button>
+          <button type="button" class="btn-wa" id="btnWaBold" onclick="shareBoldSectionWhatsApp()" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.46-8.43zm-8.44 18.33h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg><span>WhatsApp पर भेजें</span></button>
+        </span>
+      </span>
+    </div>
+    <div id="boldSectionPreview" class="bold-list-box"></div>
+    <div id="copyListStatus" class="note"></div>
+  </div>
+
+  <div class="card no-print" id="nameWiseDutyCard">
+    <div class="sec-title">
+      <span>नाम के अनुसार ड्यूटी</span>
+      <span style="display:inline-flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn-name-duty" id="btnNameWiseDuty" onclick="toggleNameWiseDuty()">नाम के अनुसार ड्यूटी देखें</button>
+        <span class="action-btn-group">
+          <button type="button" class="btn-save" onclick="saveDay()">सेव करें</button>
+          <button type="button" class="btn-wa" id="btnWaDetail" onclick="shareDetailedNameDutyWhatsApp()" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.46-8.43zm-8.44 18.33h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg><span>WhatsApp पर भेजें</span></button>
+        </span>
+      </span>
+    </div>
+    <div class="collapsible-body" id="bodyNameWiseDuty">
+      <div id="nameWiseDutyWrap" class="name-duty-grid"></div>
+      <div id="detailedNameDutyPreview" class="detail-list-box" style="display:none;" aria-hidden="true"></div>
+      <div id="copyDetailedStatus" class="note"></div>
+    </div>
+  </div>
+
+  <div class="card no-print" id="monthFilterCard" style="padding:10px 12px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <label for="reportMonthFilter" style="font-weight:700; font-size:14px; color:var(--primary);">महीना चुनें (मासिक रिपोर्ट फ़िल्टर):</label>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <select id="reportMonthFilter" style="width:auto; min-width:170px; font-weight:600;" onchange="onReportMonthChange(this.value)"></select>
+        <span id="monthFilterInfo" class="note" style="margin-top:0;"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toggle-bar no-print">
+    <button type="button" class="btn-toggle" id="btnToggleMatrix" onclick="toggleSection('matrix')">पूरे महीने का काम किताब</button>
+    <button type="button" class="btn-toggle" id="btnToggleFull" onclick="toggleSection('full')">मासिक ड्यूटी व ऑफ़-ड्यूटी लिस्ट (सभी 21)</button>
+    <button type="button" class="btn-toggle" id="btnToggleSpecial" onclick="toggleSection('special')">वर्किंग स्टाफ का ड्यूटी विवरण</button>
+  </div>
+
+  <!-- नीचे की रिपोर्ट (क्लिक करने पर खुलेगी) -->
+  <div class="card" id="matrixCard">
+    <div class="sec-title">
+      <span>रेणुकूट Unit 08 — पूरे महीने का काम किताब</span>
+      <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="matrixRangeLabel" class="note"></span>
+        <button type="button" class="sec-click-btn no-print" id="lblMatrix" onclick="toggleSection('matrix')">खोलें</button>
+      </span>
+    </div>
+    <div class="collapsible-body" id="bodyMatrix">
+      <div class="no-print" style="margin-bottom:8px;">
+        <button type="button" class="btn-print" onclick="printSingleSection('matrix')">PDF प्रिंट करें (A4 Landscape)</button>
+      </div>
+      <div class="table-scroll" id="matrixWrap"></div>
+    </div>
+  </div>
+
+  <!-- बीच में: सभी 21 कर्मचारियों की पूरी ड्यूटी और ऑफ़-ड्यूटी लिस्ट (क्लिक करने पर खुलेगी) -->
+  <div class="card" id="fullMonthlyCard">
+    <div class="sec-title">
+      <span>रेणुकूट Unit 08 — मासिक ड्यूटी व ऑफ़-ड्यूटी लिस्ट (सभी 21 स्टाफ)</span>
+      <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="fullRangeLabel" class="note"></span>
+        <button type="button" class="sec-click-btn no-print" id="lblFull" onclick="toggleSection('full')">खोलें</button>
+      </span>
+    </div>
+    <div class="collapsible-body" id="bodyFull">
+      <div class="no-print" style="margin-bottom:8px;">
+        <button type="button" class="btn-print" onclick="printSingleSection('full')">PDF प्रिंट करें (A4 Portrait)</button>
+      </div>
+      <div class="table-scroll" id="fullMonthlyWrap"></div>
+    </div>
+  </div>
+
+  <!-- अंतिम पेज: सिर्फ़ Keyman, Chowkidar और Patrolman की लिस्ट (क्लिक करने पर खुलेगी) -->
+  <div class="card last-page-break" id="specialDutyCard">
+    <div class="sec-title">
+      <span>वर्किंग स्टाफ का ड्यूटी विवरण</span>
+      <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="specialRangeLabel" class="note"></span>
+        <button type="button" class="sec-click-btn no-print" id="lblSpecial" onclick="toggleSection('special')">खोलें</button>
+      </span>
+    </div>
+    <div class="collapsible-body" id="bodySpecial">
+      <div class="no-print" style="margin-bottom:8px;">
+        <button type="button" class="btn-print" onclick="printSingleSection('special')">PDF प्रिंट करें (A4 Portrait)</button>
+      </div>
+      <div class="table-scroll" id="specialDutyWrap"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div>Developed and directed by <code>Aman Kumar</code></div>
+    <div>© 2026 <code>Aman Kumar</code>. All rights reserved.</div>
+  </footer>
+</div>
+
+<div class="save-modal-backdrop no-print" id="saveReviewModal" role="dialog" aria-modal="true" aria-labelledby="saveReviewTitle">
+  <div class="save-modal-box">
+    <div class="save-modal-head">
+      <span id="saveReviewTitle">ड्यूटी विवरण समीक्षा</span>
+      <span id="saveReviewDateBadge" style="font-size:12px; font-weight:600; opacity:0.92;"></span>
+    </div>
+    <div class="save-modal-body" id="saveReviewBody"></div>
+    <div class="save-modal-foot">
+      <button type="button" style="background:#e2e8f0; color:#0f172a;" onclick="backToEditFromModal()">बैक टू एडिट</button>
+      <button type="button" class="btn-save" onclick="confirmSaveModalOk()">ओके</button>
+    </div>
+  </div>
+</div>
+
+<div class="save-modal-backdrop no-print" id="noWorkStatusModal" role="dialog" aria-modal="true" aria-labelledby="noWorkModalTitle">
+  <div class="save-modal-box" style="max-width:400px;">
+    <div class="save-modal-head" style="background:#b45309;">
+      <span id="noWorkModalTitle">कोई भी Mate, Work या Other में नहीं है</span>
+      <span id="noWorkDateBadge" style="font-size:12px; font-weight:600; opacity:0.92;"></span>
+    </div>
+    <div class="save-modal-body">
+      <div style="margin-bottom:10px; font-weight:600; color:#1b2430;">कृपया इस तारीख़ के लिए काम का विवरण चुनना अनिवार्य है:</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; cursor:pointer; font-weight:700;">
+          <input type="radio" name="noWorkChoice" value="NO WORK" style="width:auto;"> NO WORK
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; cursor:pointer; font-weight:700;">
+          <input type="radio" name="noWorkChoice" value="GANG REST" style="width:auto;"> GANG REST
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; padding:10px; border:1.5px solid #cbd5e1; border-radius:8px; cursor:pointer; font-weight:700;">
+          <input type="radio" name="noWorkChoice" value="HOLIDAY" style="width:auto;"> HOLIDAY
+        </label>
+      </div>
+      <div id="noWorkChoiceErr" class="req-hint" style="display:none; margin-top:8px;">कृपया कोई एक विकल्प (NO WORK, GANG REST या HOLIDAY) चुनें।</div>
+    </div>
+    <div class="save-modal-foot">
+      <button type="button" style="background:#e2e8f0; color:#0f172a;" onclick="cancelNoWorkModal()">रद्द करें</button>
+      <button type="button" class="btn-save" onclick="confirmNoWorkModal()">आगे बढ़ें</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "unit08_duty_records_v85";
+const PREV_STORAGE_KEYS = ["unit08_duty_records_v84", "unit08_duty_records_v83", "unit08_duty_records_v82", "unit08_duty_records_v81", "unit08_duty_records_v80", "unit08_duty_records_v79", "unit08_duty_records_v78", "unit08_duty_records_v77", "unit08_duty_records_v76", "unit08_duty_records_v75", "unit08_duty_records_v74", "unit08_duty_records_v73", "unit08_duty_records_v72", "unit08_duty_records_v71", "unit08_duty_records_v70", "unit08_duty_records_v69", "unit08_duty_records_v68", "unit08_duty_records_v67", "unit08_duty_records_v66", "unit08_duty_records_v65", "unit08_duty_records_v64", "unit08_duty_records_v63", "unit08_duty_records_v62", "unit08_duty_records_v61", "unit08_duty_records_v60", "unit08_duty_records_v59", "unit08_duty_records_v58", "unit08_duty_records_v57", "unit08_duty_records_v56", "unit08_duty_records_v55", "unit08_duty_records_v54", "unit08_duty_records_v53", "unit08_duty_records_v52", "unit08_duty_records_v51", "unit08_duty_records_v50", "unit08_duty_records_v49", "unit08_duty_records_v48", "unit08_duty_records_v47", "unit08_duty_records_v46", "unit08_duty_records_v45", "unit08_duty_records_v44", "unit08_duty_records_v43", "unit08_duty_records_v42", "unit08_duty_records_v41", "unit08_duty_records_v40", "unit08_duty_records_v39", "unit08_duty_records_v38", "unit08_duty_records_v37", "unit08_duty_records_v36", "unit08_duty_records_v35", "unit08_duty_records_v34", "unit08_duty_records_v33", "unit08_duty_records_v32", "unit08_duty_records_v31", "unit08_duty_records_v30", "unit08_duty_records_v29", "unit08_duty_records_v28", "unit08_duty_records_v27", "unit08_duty_records_v26", "unit08_duty_records_v25", "unit08_duty_records_v24", "unit08_duty_records_v23", "unit08_duty_records_v22", "unit08_duty_records_v21", "unit08_duty_records_v20", "unit08_duty_records_v19", "unit08_duty_records_v18", "unit08_duty_records_v17", "unit08_duty_records_v16", "unit08_duty_records_v15", "unit08_duty_records_v14", "unit08_duty_records_v13", "unit08_duty_records_v12", "unit08_duty_records_v11", "unit08_duty_records_v10", "unit08_duty_records_v9", "unit08_duty_records_v8", "unit08_duty_records_v7", "unit08_duty_records_v6", "unit08_duty_records_v4", "unit08_duty_records_v3", "unit08_duty_records_v2"];
+const DUTY_LIMITS = { Mate: 1, Keyman: 3, Patrolman: 4 };
+const DUTIES = ["Chowkidar", "Patrolman", "Keyman", "Lohar", "Painter", "Trolley man", "Other", "Work", "Mate"];
+const TRACKED_DUTIES = ["Keyman", "Chowkidar", "Patrolman"];
+const NO_LOC_DUTIES = ["Painter", "Lohar", "Trolley man"];
+const WORK_DEFAULT_LOC = "मेट के साथ ड्यूटी किये है";
+const OFF_STATUSES = ["Rest", "Leave", "Holiday", "Sick", "Absent", "D (outstation)", ""];
+const OFF_ONLY_STATUSES = ["Rest", "Leave", "Holiday", "Sick", "Absent"];
+const isOffDutyStatus = offVal => OFF_ONLY_STATUSES.includes(offVal);
+const OFF_MESSAGES = {
+  "Absent": "वाह भाई गजब",
+  "Rest": "wow",
+  "Leave": "छुट्टी मिल गई",
+  "Holiday": "जिंदगी के मजे हैप्पी holiday",
+  "Sick": "कृपया जल्दी ड्यूटी पर लौटे"
+};
+
+const FIXED_KEYMAN_KM = {
+  "Rajesh Mahto": "100/20-102/23",
+  "Dwarika Prasad": "97/6-100/20"
+};
+const ALL_KEYMAN_KMS = ["100/20-102/23", "97/6-100/20"];
+const PATROLMAN_KM_OPTIONS = ["101/0-97/0", "101/0-105/0"];
+
+const CHOWKIDAR_CAPS = {
+  "Rest house": 1,
+  "ADEN office night": 1,
+  "PWI Store Day": 1,
+  "PWI Store Night": 2
+};
+const OTHER_CHOWKIDAR_BASE = ["ADEN office night", "PWI Store Day", "PWI Store Night"];
+
+const DEFAULT_STAFF = [
+  { name: "Dharmendra Kumar", duty: "Mate", loc: "", off: "", customMode: false },
+  { name: "Rajesh Mahto", duty: "Keyman", loc: "100/20-102/23", off: "", customMode: false },
+  { name: "Dwarika Prasad", duty: "Keyman", loc: "97/6-100/20", off: "", customMode: false },
+  { name: "Rambir Singh", duty: "Chowkidar", loc: "Rest house", off: "", customMode: false },
+  { name: "Chandan Kumar", duty: "Lohar", loc: "", off: "", customMode: false },
+  { name: "Raju Kr Manjhi", duty: "Lohar", loc: "", off: "", customMode: false },
+  { name: "Munna Kumar Ram", duty: "Lohar", loc: "", off: "", customMode: false },
+  { name: "Sanjeev Chaudhary", duty: "Painter", loc: "", off: "", customMode: false },
+  { name: "Shashi Bhushan Kumar", duty: "Trolley man", loc: "", off: "", customMode: false },
+  { name: "Ranjan Paswan", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Rakesh Chaudhary", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Pramod Kumar", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Sani Kumar", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Shiv Shankar Kumar", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Manish Kumar", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Vikas Kumar", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Aman Kumar ✨", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Rakesh Kumar Pandey", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Kundan Kumar", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Mukesh Kumar", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false },
+  { name: "Shyam Sundar Poddar", duty: "Work", loc: WORK_DEFAULT_LOC, off: "", customMode: false }
+];
+const SERIAL_ORDER = DEFAULT_STAFF.map(s => s.name);
+
+const STAFF_META = {
+  "Dharmendra Kumar": { pf: "13411706", doa: "15.05.013", deg: "TM III" },
+  "Rajesh Mahto": { pf: "12420086", doa: "24.05.012", deg: "TM II" },
+  "Dwarika Prasad": { pf: "13412279", doa: "16.05.013", deg: "TM III" },
+  "Rambir Singh": { pf: "11400869", doa: "27.06.011", deg: "TM II" },
+  "Chandan Kumar": { pf: "12408384", doa: "14.05.012", deg: "TM II" },
+  "Raju Kr Manjhi": { pf: "12413811", doa: "24.05.012", deg: "TM II" },
+  "Munna Kumar Ram": { pf: "14403705", doa: "25.07.014", deg: "TM III" },
+  "Sanjeev Chaudhary": { pf: "13412115", doa: "10.05.013", deg: "TM III" },
+  "Shashi Bhushan Kumar": { pf: "15415575", doa: "21.12.015", deg: "TM III" },
+  "Ranjan Paswan": { pf: "13411809", doa: "15.05.013", deg: "TM III" },
+  "Rakesh Chaudhary": { pf: "13412991", doa: "23.05.013", deg: "TM III" },
+  "Pramod Kumar": { pf: "15415484", doa: "17.12.015", deg: "TM III" },
+  "Sani Kumar": { pf: "15415564", doa: "21.12.015", deg: "TM III" },
+  "Shiv Shankar Kumar": { pf: "29804936", doa: "28.07.019", deg: "TM III" },
+  "Manish Kumar": { pf: "29804925", doa: "27.07.019", deg: "TM IV" },
+  "Vikas Kumar": { pf: "29804930", doa: "28.07.019", deg: "TM IV" },
+  "Aman Kumar ✨": { pf: "29804927", doa: "28.07.019", deg: "TM IV" },
+  "Rakesh Kumar Pandey": { pf: "29811966", doa: "27.07.024", deg: "TM IV" },
+  "Kundan Kumar": { pf: "29811969", doa: "27.07.024", deg: "TM IV" },
+  "Mukesh Kumar": { pf: "29812074", doa: "11.01.025", deg: "TM IV" },
+  "Shyam Sundar Poddar": { pf: "29812073", doa: "11.01.025", deg: "TM IV" }
+};
+
+function getStaffMeta(name) {
+  if (STAFF_META[name]) return STAFF_META[name];
+  if (name === "Raju Kr. Manjhi") return STAFF_META["Raju Kr Manjhi"];
+  if (name === "Sanjeev Choudhary") return STAFF_META["Sanjeev Chaudhary"];
+  if (name === "Rakesh Choudhary") return STAFF_META["Rakesh Chaudhary"];
+  if (name === "Munna Kr. Ram") return STAFF_META["Munna Kumar Ram"];
+  if (name === "Shashibhushan Kumar") return STAFF_META["Shashi Bhushan Kumar"];
+  if (name === "Vikash Kumar") return STAFF_META["Vikas Kumar"];
+  if (name === "Aman Kumar") return STAFF_META["Aman Kumar ✨"];
+  if (name === "Mukesh Paswan") return STAFF_META["Mukesh Kumar"];
+  return null;
+}
+
+const dateInput = document.getElementById("dutyDate");
+const today = new Date().toISOString().slice(0, 10);
+dateInput.value = today;
+
+let currentRows = [];
+let isDayLocked = false;
+
+function updateEditButtonUi() {
+  syncCornerActionButtonsUi();
+}
+
+let resetSnapshotRows = null;
+let isResetModeActive = false;
+
+function syncCornerActionButtonsUi() {
+  const btnEdit = document.getElementById("btnEditDay");
+  const btnAction = document.getElementById("btnResetOrRestoreDay");
+  if (btnEdit) {
+    if (isDayLocked) {
+      btnEdit.style.display = "inline-block";
+      btnEdit.textContent = "एडिट करें";
+    } else {
+      btnEdit.style.display = "none";
+    }
+  }
+  if (btnAction) {
+    if (isResetModeActive) {
+      btnAction.disabled = false;
+      btnAction.classList.remove("action-btn-blurred");
+      btnAction.textContent = "वापस लाएं";
+      btnAction.style.background = "#0284c7";
+      btnAction.title = "";
+    } else {
+      btnAction.textContent = "रिसेट";
+      btnAction.style.background = "#b91c1c";
+      btnAction.disabled = isDayLocked;
+      btnAction.classList.toggle("action-btn-blurred", isDayLocked);
+      btnAction.title = isDayLocked ? "डेटा सेव है — पहले 'एडिट करें' दबाएं, फिर 'रिसेट' काम करेगा" : "";
+    }
+  }
+}
+
+function handleResetOrRestoreDay() {
+  if (isDayLocked && !isResetModeActive) {
+    alert("यह डेटा सेव है। पहले 'एडिट करें' पर क्लिक करें, उसके बाद ही 'रिसेट' काम करेगा।");
+    return;
+  }
+  const statusEl = document.getElementById("statusMsg");
+  if (!isResetModeActive) {
+    resetSnapshotRows = JSON.parse(JSON.stringify(currentRows));
+    isResetModeActive = true;
+    isDayLocked = false;
+    currentRows = JSON.parse(JSON.stringify(DEFAULT_STAFF)).map(normalizeRow);
+    const dIdx = currentRows.findIndex(r => r.name === "Dharmendra Kumar");
+    if (dIdx !== -1) {
+      currentRows[dIdx].duty = "Mate";
+      currentRows[dIdx].loc = "";
+      currentRows[dIdx].off = "";
+      currentRows[dIdx].customMode = false;
+    }
+    syncWorkRowsWithMateStatus();
+    syncCornerActionButtonsUi();
+    if (statusEl) {
+      statusEl.textContent = dateInput.value + " की एंट्री रिसेट कर दी गई है — नया विवरण भरकर 'सेव करें' दबाएं (या 'वापस लाएं' दबाएं)।";
+    }
+    render();
+  } else {
+    if (Array.isArray(resetSnapshotRows) && resetSnapshotRows.length > 0) {
+      currentRows = JSON.parse(JSON.stringify(resetSnapshotRows)).map(normalizeRow);
+    } else {
+      loadDay(dateInput.value);
+      return;
+    }
+    isResetModeActive = false;
+    resetSnapshotRows = null;
+    const all = getAllRecords();
+    const hasOwnRecord = Boolean(all[dateInput.value] && Array.isArray(all[dateInput.value]) && all[dateInput.value].length > 0);
+    isDayLocked = hasOwnRecord;
+    syncCornerActionButtonsUi();
+    if (statusEl) {
+      statusEl.textContent = dateInput.value + " का पिछला डेटा वापस ला दिया गया है।";
+    }
+    render();
+  }
+}
+
+function unlockDayForEdit() {
+  isDayLocked = false;
+  isResetModeActive = false;
+  resetSnapshotRows = null;
+  updateEditButtonUi();
+  const statusEl = document.getElementById("statusMsg");
+  if (statusEl) {
+    statusEl.textContent = dateInput.value + " का रिकॉर्ड एडिट मोड में खुल गया है — बदलाव करके 'सेव करें' दबाएं।";
+  }
+  render();
+}
+
+function isAnyMateActive() {
+  return currentRows.some(r => !r.off && r.duty === "Mate");
+}
+
+function getSharedNoMateWorkLoc(excludeIdx) {
+  for (let i = 0; i < currentRows.length; i++) {
+    if (i === excludeIdx) continue;
+    const r = currentRows[i];
+    if (!r.off && r.duty === "Work") {
+      const val = String(r.loc || "").trim();
+      if (val && val !== WORK_DEFAULT_LOC) {
+        return val;
+      }
+    }
+  }
+  return "";
+}
+
+function normalizeRow(r) {
+  const row = Object.assign({ customMode: false, manualWorkEdit: false }, r);
+  if (row.name && /kundan.*(pathak|पाठक)|कुंदन.*पाठक/i.test(String(row.name).trim())) {
+    row.name = "Kundan Kumar";
+  }
+  if (row.name === "Aman Kumar") {
+    row.name = "Aman Kumar ✨";
+  }
+  if (NO_LOC_DUTIES.includes(row.duty)) {
+    row.loc = "";
+    row.customMode = false;
+  } else if (row.off === "D (outstation)") {
+    if (row.loc === WORK_DEFAULT_LOC) {
+      row.loc = "";
+    }
+    row.customMode = false;
+  } else if (row.duty === "Work") {
+    if (row.loc && row.loc !== WORK_DEFAULT_LOC) {
+      row.customMode = true;
+    } else {
+      row.customMode = false;
+    }
+  }
+  return row;
+}
+
+let memoryRecordsFallback = {};
+
+function getAllRecords() {
+  try {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      for (const k of PREV_STORAGE_KEYS) {
+        if (localStorage.getItem(k)) {
+          raw = localStorage.getItem(k);
+          break;
+        }
+      }
+    }
+    const parsed = JSON.parse(raw || "{}");
+    let migrated = false;
+    Object.keys(parsed).forEach(dt => {
+      if (Array.isArray(parsed[dt])) {
+        parsed[dt].forEach(item => {
+          if (item && item.name && /kundan.*(pathak|पाठक)|कुंदन.*पाठक/i.test(String(item.name).trim())) {
+            item.name = "Kundan Kumar";
+            migrated = true;
+          }
+          if (item && item.name === "Aman Kumar") {
+            item.name = "Aman Kumar ✨";
+            migrated = true;
+          }
+        });
+      }
+    });
+    if (migrated || !localStorage.getItem(STORAGE_KEY)) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch (err) {}
+    }
+    memoryRecordsFallback = Object.assign({}, parsed, memoryRecordsFallback);
+    return Object.assign({}, parsed, memoryRecordsFallback);
+  } catch (e) {
+    return Object.assign({}, memoryRecordsFallback);
+  }
+}
+
+function persistAllRecords(allObj) {
+  memoryRecordsFallback = Object.assign({}, allObj);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(allObj));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function getCarriedForwardRows(all, targetDateStr) {
+  const savedDates = Object.keys(all).filter(d => Array.isArray(all[d]) && all[d].length > 0).sort();
+  if (savedDates.length === 0) {
+    return JSON.parse(JSON.stringify(DEFAULT_STAFF));
+  }
+  const priorDates = savedDates.filter(d => d < targetDateStr);
+  const sourceDate = priorDates.length > 0
+    ? priorDates[priorDates.length - 1]
+    : savedDates[savedDates.length - 1];
+  const cloned = JSON.parse(JSON.stringify(all[sourceDate]));
+  const mateActiveInSource = cloned.some(r => !r.off && r.duty === "Mate");
+  if (!mateActiveInSource) {
+    cloned.forEach(r => {
+      if (r.duty === "Work") {
+        r.loc = "";
+        r.customMode = false;
+        r.manualWorkEdit = false;
+      }
+    });
+  }
+  return cloned;
+}
+
+function loadDay(dateStr) {
+  isResetModeActive = false;
+  resetSnapshotRows = null;
+  const all = getAllRecords();
+  const hasOwnRecord = Boolean(all[dateStr] && Array.isArray(all[dateStr]) && all[dateStr].length > 0);
+  const base = hasOwnRecord
+    ? JSON.parse(JSON.stringify(all[dateStr]))
+    : getCarriedForwardRows(all, dateStr);
+  const rankName = n => {
+    const target = n === "Aman Kumar" ? "Aman Kumar ✨" : (/kundan.*(pathak|पाठक)|कुंदन.*पाठक/i.test(String(n || "").trim()) ? "Kundan Kumar" : n);
+    const idx = SERIAL_ORDER.indexOf(target);
+    return idx === -1 ? 999 : idx;
+  };
+  currentRows = base.map(normalizeRow).sort((a, b) => rankName(a.name) - rankName(b.name));
+  const dIdx = currentRows.findIndex(r => r.name === "Dharmendra Kumar");
+  if (dIdx !== -1 && !currentRows[dIdx].off && countDuty("Mate", dIdx) === 0) {
+    currentRows[dIdx].duty = "Mate";
+    if (!hasOwnRecord) {
+      currentRows[dIdx].loc = "";
+    }
+    currentRows[dIdx].customMode = false;
+  }
+  if (!hasOwnRecord) {
+    if (!isAnyMateActive()) {
+      currentRows.forEach(r => {
+        if (r.duty === "Work") {
+          r.loc = "";
+          r.customMode = false;
+          r.manualWorkEdit = false;
+        }
+      });
+    }
+    syncWorkRowsWithMateStatus();
+  }
+  isDayLocked = hasOwnRecord;
+  updateEditButtonUi();
+  const statusEl = document.getElementById("statusMsg");
+  if (statusEl) {
+    if (hasOwnRecord) {
+      statusEl.textContent = dateStr + " का सेव रिकॉर्ड लॉक है (बदलाव के लिए 'एडिट करें' दबाएं)।";
+    } else if (Object.keys(all).length > 0) {
+      statusEl.textContent = dateStr + " के लिए पिछले सेव दिन का डेटा लोड किया गया है — बदलाव करके सेव करें।";
+    } else {
+      statusEl.textContent = "";
+    }
+  }
+  render();
+}
+
+function countDuty(dutyName, excludeIdx) {
+  return currentRows.filter((r, i) => i !== excludeIdx && !r.off && r.duty === dutyName).length;
+}
+
+function isDharmendraOnMate(excludeIdx) {
+  return currentRows.some((r, i) => i !== excludeIdx && r.name === "Dharmendra Kumar" && !r.off && r.duty === "Mate");
+}
+
+function isRambirOnChowkidar(excludeIdx) {
+  return currentRows.some((r, i) => i !== excludeIdx && r.name === "Rambir Singh" && !r.off && r.duty === "Chowkidar");
+}
+
+function getAvailableDuties(idx) {
+  const row = currentRows[idx];
+  return DUTIES.filter(d => {
+    if (row.duty === d) return true;
+    if (d === "Mate") {
+      if (row.name === "Dharmendra Kumar") {
+        return countDuty("Mate", idx) < DUTY_LIMITS.Mate;
+      }
+      if (isDharmendraOnMate(idx)) return false;
+      return countDuty("Mate", idx) < DUTY_LIMITS.Mate;
+    }
+    if (DUTY_LIMITS[d]) {
+      return countDuty(d, idx) < DUTY_LIMITS[d];
+    }
+    return true;
+  });
+}
+
+function getAvailableKeymanKms(idx) {
+  const row = currentRows[idx];
+  if (FIXED_KEYMAN_KM[row.name]) {
+    return [FIXED_KEYMAN_KM[row.name]];
+  }
+  const takenByOthers = new Set();
+  currentRows.forEach((r, i) => {
+    if (i !== idx && !r.off && r.duty === "Keyman" && r.loc) {
+      takenByOthers.add(r.loc);
+    }
+  });
+  const vacantFixed = [];
+  Object.keys(FIXED_KEYMAN_KM).forEach(owner => {
+    const km = FIXED_KEYMAN_KM[owner];
+    const ownerWorkingAsKeyman = currentRows.some(
+      (r, i) => i !== idx && r.name === owner && !r.off && r.duty === "Keyman"
+    );
+    if (!ownerWorkingAsKeyman && !takenByOthers.has(km)) {
+      vacantFixed.push(km);
+    }
+  });
+  if (vacantFixed.length > 0) return vacantFixed;
+  return ALL_KEYMAN_KMS.filter(km => !takenByOthers.has(km));
+}
+
+function getAvailablePatrolmanKms(idx) {
+  const row = currentRows[idx];
+  return PATROLMAN_KM_OPTIONS.filter(km => {
+    const used = currentRows.filter((r, i) => i !== idx && !r.off && r.duty === "Patrolman" && r.loc === km).length;
+    return used < 2 || row.loc === km;
+  });
+}
+
+function onPatrolmanSelectChange(idx, val) {
+  const row = currentRows[idx];
+  if (val === "") {
+    row.customMode = false;
+    row.loc = "";
+    render();
+    return;
+  }
+  if (val === "__OTHER__") {
+    row.customMode = true;
+    if (PATROLMAN_KM_OPTIONS.includes(row.loc)) row.loc = "";
+    render();
+    return;
+  }
+  row.customMode = false;
+  onLocChange(idx, val);
+}
+
+function validateMandatoryLocations() {
+  const missing = [];
+  const mateActive = isAnyMateActive();
+  currentRows.forEach((r, idx) => {
+    if (r.off) return;
+    if (r.duty === "Other") {
+      return '<span style="font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e; white-space:nowrap;">Other</span>';
+    }
+    if (r.duty === "Mate") {
+      const val = String(r.loc || "").trim();
+      if (!val) {
+        missing.push((idx + 1) + ". " + r.name + " (Mate — श्रीमान आज आपने क्या किया ? भरना अनिवार्य है)");
+      }
+    } else if (r.duty === "Other") {
+      const val = String(r.loc || "").trim();
+      if (!val) {
+        missing.push((idx + 1) + ". " + r.name + " (Other — कहां काम किया है? भरना अनिवार्य है)");
+      }
+    } else if (r.duty === "Work") {
+      const rawLoc = String(r.loc || "").trim();
+      if (!mateActive) {
+        // When Mate is absent, "मेट के साथ ड्यूटी किये है" is invalid and work location is mandatory
+        const val = rawLoc === WORK_DEFAULT_LOC ? "" : rawLoc;
+        if (!val) {
+          missing.push((idx + 1) + ". " + r.name + " (मेट अनुपस्थित हैं — अन्य चुनकर कहां काम किया है, भरना अनिवार्य है)");
+        }
+      } else {
+        const isOther = Boolean(r.customMode) || (Boolean(rawLoc) && rawLoc !== WORK_DEFAULT_LOC);
+        const val = rawLoc === WORK_DEFAULT_LOC ? "" : rawLoc;
+        if (isOther && !val) {
+          missing.push((idx + 1) + ". " + r.name + " (Work / अन्य — कहां ड्यूटी किए हो, किलोमीटर बताओ भरना अनिवार्य है)");
+        }
+      }
+    }
+  });
+  if (missing.length > 0) {
+    alert("कृपया पहले इन कर्मचारियों का अनिवार्य विवरण भरें:\n\n" + missing.join("\n"));
+    render();
+    return false;
+  }
+  return true;
+}
+
+function getAvailableChowkidarLocs(idx) {
+  const row = currentRows[idx];
+  if (row.name === "Rambir Singh") {
+    return ["Rest house"];
+  }
+  const usedCounts = {
+    "Rest house": 0,
+    "ADEN office night": 0,
+    "PWI Store Day": 0,
+    "PWI Store Night": 0
+  };
+  currentRows.forEach((r, i) => {
+    if (i !== idx && !r.off && r.duty === "Chowkidar" && usedCounts.hasOwnProperty(r.loc)) {
+      usedCounts[r.loc] += 1;
+    }
+  });
+
+  const opts = [];
+  OTHER_CHOWKIDAR_BASE.forEach(loc => {
+    if (usedCounts[loc] < CHOWKIDAR_CAPS[loc] || row.loc === loc) {
+      opts.push(loc);
+    }
+  });
+  if (!isRambirOnChowkidar(idx) && (usedCounts["Rest house"] < CHOWKIDAR_CAPS["Rest house"] || row.loc === "Rest house")) {
+    opts.push("Rest house");
+  }
+  return opts;
+}
+
+function onOffChange(idx, newOff) {
+  const row = currentRows[idx];
+  const prevOff = row.off;
+  row.off = newOff;
+  if (newOff === "D (outstation)" && prevOff !== "D (outstation)") {
+    row.loc = "";
+    row.customMode = false;
+  }
+  if (!newOff) {
+    if (row.name === "Dharmendra Kumar" && countDuty("Mate", idx) === 0) {
+      row.duty = "Mate";
+      row.loc = "";
+      row.customMode = false;
+    } else if (DUTY_LIMITS[row.duty] && countDuty(row.duty, idx) >= DUTY_LIMITS[row.duty]) {
+      row.duty = "Work";
+      row.loc = WORK_DEFAULT_LOC;
+      row.customMode = false;
+    } else if (NO_LOC_DUTIES.includes(row.duty)) {
+      row.loc = "";
+      row.customMode = false;
+    } else if (row.duty === "Work") {
+      if (!row.loc) row.loc = WORK_DEFAULT_LOC;
+    } else if (row.duty === "Patrolman") {
+      const activePatrolWithLoc = currentRows.filter((r, i) => i !== idx && !r.off && r.duty === "Patrolman" && String(r.loc || "").trim() !== "");
+      if (!row.loc && activePatrolWithLoc.length >= 3) {
+        const remainingKm = PATROLMAN_KM_OPTIONS.find(km => {
+          const used = currentRows.filter((r, i) => i !== idx && !r.off && r.duty === "Patrolman" && r.loc === km).length;
+          return used < 2;
+        });
+        if (remainingKm) row.loc = remainingKm;
+      }
+    } else if (row.duty === "Keyman") {
+      const avail = getAvailableKeymanKms(idx);
+      row.loc = FIXED_KEYMAN_KM[row.name] || avail[0] || "";
+    } else if (row.duty === "Chowkidar") {
+      if (row.name === "Rambir Singh") {
+        row.loc = "Rest house";
+        row.customMode = false;
+      } else {
+        const avail = getAvailableChowkidarLocs(idx);
+        if (!row.customMode && row.loc && !avail.includes(row.loc)) {
+          row.loc = "";
+        }
+      }
+    }
+  }
+  syncWorkRowsWithMateStatus();
+  render();
+}
+
+function syncWorkRowsWithMateStatus() {
+  const mateActive = isAnyMateActive();
+  const activeWorkIndices = [];
+  currentRows.forEach((r, i) => {
+    if (!r.off && r.duty === "Work") {
+      activeWorkIndices.push(i);
+    }
+  });
+
+  if (mateActive) {
+    activeWorkIndices.forEach(i => {
+      const r = currentRows[i];
+      if (!r.customMode && !String(r.loc || "").trim()) {
+        r.loc = WORK_DEFAULT_LOC;
+      }
+    });
+  } else {
+    // Mate is NOT active: clear WORK_DEFAULT_LOC ("मेट के साथ ड्यूटी किये है") so it is never shown
+    activeWorkIndices.forEach(i => {
+      const r = currentRows[i];
+      if (r.loc === WORK_DEFAULT_LOC) {
+        r.loc = "";
+        r.customMode = false;
+      }
+    });
+    const sharedLoc = getSharedNoMateWorkLoc(-1);
+    if (sharedLoc) {
+      // Auto-fill remaining blank/un-edited Work rows with the shared work location entered by one person
+      activeWorkIndices.forEach(i => {
+        const r = currentRows[i];
+        if (!String(r.loc || "").trim() && !r.manualWorkEdit) {
+          r.loc = sharedLoc;
+          r.customMode = true;
+        }
+      });
+    } else if (activeWorkIndices.length === 1) {
+      // Only 1 person in Work while Mate is absent: force "अन्य" selection so they must enter where they worked
+      const onlyRow = currentRows[activeWorkIndices[0]];
+      onlyRow.customMode = true;
+      onlyRow.loc = "";
+    }
+  }
+}
+
+function onDutyChange(idx, newDuty) {
+  if (DUTY_LIMITS[newDuty] && countDuty(newDuty, idx) >= DUTY_LIMITS[newDuty]) {
+    alert(newDuty + " की अधिकतम सीमा " + DUTY_LIMITS[newDuty] + " है।");
+    render();
+    return;
+  }
+  if (newDuty === "Mate" && currentRows[idx].name !== "Dharmendra Kumar" && isDharmendraOnMate(idx)) {
+    alert("धर्मेंद्र कुमार Mate ड्यूटी पर हैं; केवल उनके न रहने पर दूसरा Mate चुना जा सकता है।");
+    render();
+    return;
+  }
+  const row = currentRows[idx];
+  row.duty = newDuty;
+  row.customMode = false;
+  if (NO_LOC_DUTIES.includes(newDuty)) {
+    row.loc = "";
+  } else if (newDuty === "Work") {
+    row.loc = WORK_DEFAULT_LOC;
+  } else if (newDuty === "Keyman") {
+    const avail = getAvailableKeymanKms(idx);
+    row.loc = FIXED_KEYMAN_KM[row.name] || avail[0] || ALL_KEYMAN_KMS[0];
+  } else if (newDuty === "Patrolman") {
+    const activePatrolWithLoc = currentRows.filter((r, i) => i !== idx && !r.off && r.duty === "Patrolman" && String(r.loc || "").trim() !== "");
+    if (activePatrolWithLoc.length >= 3) {
+      const remainingKm = PATROLMAN_KM_OPTIONS.find(km => {
+        const used = currentRows.filter((r, i) => i !== idx && !r.off && r.duty === "Patrolman" && r.loc === km).length;
+        return used < 2;
+      });
+      row.loc = remainingKm || "";
+    } else {
+      row.loc = "";
+    }
+  } else if (newDuty === "Chowkidar") {
+    if (row.name === "Rambir Singh") {
+      row.loc = "Rest house";
+    } else {
+      row.loc = "";
+      row.customMode = false;
+    }
+  } else {
+    row.loc = "";
+  }
+  row.manualWorkEdit = false;
+  syncWorkRowsWithMateStatus();
+  render();
+}
+
+function onWorkSelectChange(idx, val) {
+  const row = currentRows[idx];
+  const mateActive = isAnyMateActive();
+  if (val === "__OTHER__") {
+    row.customMode = true;
+    row.manualWorkEdit = true;
+    if (row.loc === WORK_DEFAULT_LOC) row.loc = "";
+  } else if (val === "") {
+    row.customMode = false;
+    row.manualWorkEdit = true;
+    row.loc = "";
+  } else {
+    row.customMode = false;
+    row.loc = mateActive ? WORK_DEFAULT_LOC : "";
+  }
+  render();
+}
+
+function onChowkidarSelectChange(idx, val) {
+  const row = currentRows[idx];
+  if (val === "") {
+    row.customMode = false;
+    row.loc = "";
+    render();
+    return;
+  }
+  if (val === "__OTHER__") {
+    row.customMode = true;
+    if (CHOWKIDAR_CAPS.hasOwnProperty(row.loc)) row.loc = "";
+    render();
+    return;
+  }
+  row.customMode = false;
+  onLocChange(idx, val);
+}
+
+function onLocChange(idx, newLoc) {
+  const row = currentRows[idx];
+  if (row.off === "D (outstation)") {
+    row.loc = newLoc;
+    render();
+    return;
+  }
+  if (NO_LOC_DUTIES.includes(row.duty)) {
+    row.loc = "";
+    render();
+    return;
+  }
+  if (row.duty === "Keyman" && FIXED_KEYMAN_KM[row.name]) {
+    row.loc = FIXED_KEYMAN_KM[row.name];
+    render();
+    return;
+  }
+  if (row.duty === "Chowkidar" && row.name === "Rambir Singh") {
+    row.loc = "Rest house";
+    render();
+    return;
+  }
+  if (row.duty === "Chowkidar" && !row.customMode && CHOWKIDAR_CAPS.hasOwnProperty(newLoc)) {
+    const used = currentRows.filter((r, i) => i !== idx && !r.off && r.duty === "Chowkidar" && r.loc === newLoc).length;
+    if (used >= CHOWKIDAR_CAPS[newLoc]) {
+      alert(newLoc + " में अधिकतम " + CHOWKIDAR_CAPS[newLoc] + " चौकीदार ही हो सकते हैं।");
+      render();
+      return;
+    }
+  }
+  if (row.duty === "Patrolman" && !row.customMode && newLoc) {
+    const sameRange = currentRows.filter((r, i) => i !== idx && !r.off && r.duty === "Patrolman" && r.loc === newLoc).length;
+    if (sameRange >= 2) {
+      alert("एक किलोमीटर रेंज में अधिकतम 2 Patrolman रखे जा सकते हैं।");
+      render();
+      return;
+    }
+  }
+  row.loc = newLoc;
+  if (!row.off && row.duty === "Work") {
+    row.manualWorkEdit = true;
+    const trimmed = String(newLoc || "").trim();
+    if (!isAnyMateActive() && trimmed && trimmed !== WORK_DEFAULT_LOC) {
+      currentRows.forEach((otherRow, i) => {
+        if (i !== idx && !otherRow.off && otherRow.duty === "Work") {
+          const otherVal = String(otherRow.loc || "").trim();
+          if (!otherVal || otherVal === WORK_DEFAULT_LOC || !otherRow.manualWorkEdit) {
+            otherRow.loc = trimmed;
+            otherRow.customMode = true;
+          }
+        }
+      });
+    }
+  }
+  render();
+}
+
+function buildBoldSectionList() {
+  const sections = ["Mate", "Keyman", "Patrolman", "Lohar", "Trolley man", "Painter", "Other", "Chowkidar", "Work", "Rest", "Absent", "Holiday", "Leave", "Sick", "D (outstation)"];
+  const counts = {};
+  sections.forEach(s => counts[s] = 0);
+  currentRows.forEach(r => {
+    const key = r.off ? r.off : r.duty;
+    if (key) counts[key] = (counts[key] || 0) + 1;
+  });
+  const lines = ["*Unit 08 ड्यूटी व स्थिति लिस्ट (" + dateInput.value + ")*"];
+  sections.forEach(s => {
+    if (s === "Work" || counts[s] > 0) {
+      lines.push("*" + s + ": " + (counts[s] || 0) + "*");
+    }
+  });
+  lines.push("*Total: " + currentRows.length + "*");
+  return lines.join("\n");
+}
+
+function copyBoldSectionList() {
+  if (!isCurrentDateSaved()) return;
+  const text = buildBoldSectionList();
+  const statusEl = document.getElementById("copyListStatus");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      statusEl.textContent = "बोल्ड लिस्ट कॉपी हो गई — अब कहीं भी पेस्ट कर सकते हैं।";
+    }).catch(() => {
+      fallbackCopyText(text, statusEl);
+    });
+  } else {
+    fallbackCopyText(text, statusEl);
+  }
+}
+
+function fallbackCopyText(text, statusEl) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    statusEl.textContent = "बोल्ड लिस्ट कॉपी हो गई — अब कहीं भी पेस्ट कर सकते हैं।";
+  } catch (e) {
+    statusEl.textContent = "बॉक्स से टेक्स्ट चुनकर कॉपी करें।";
+  }
+  document.body.removeChild(ta);
+}
+
+function shareBoldSectionWhatsApp() {
+  if (!isCurrentDateSaved()) return;
+  const msg = encodeURIComponent(buildBoldSectionList());
+  window.open("https://wa.me/?text=" + msg, "_blank");
+}
+
+function buildSummaryText() {
+  const counts = {};
+  DUTIES.forEach(d => counts[d] = 0);
+  OFF_STATUSES.filter(Boolean).forEach(o => counts[o] = 0);
+  currentRows.forEach(r => {
+    if (r.off) counts[r.off] = (counts[r.off] || 0) + 1;
+    else counts[r.duty] = (counts[r.duty] || 0) + 1;
+  });
+
+  const lines = ["*Unit 08 Report - " + dateInput.value + "*"];
+  lines.push("*Work: " + (counts["Work"] || 0) + "*");
+  DUTIES.filter(d => d !== "Work").forEach(d => {
+    if (counts[d] > 0) lines.push("*" + d + "*: *" + counts[d] + "*");
+  });
+  OFF_STATUSES.filter(Boolean).forEach(o => {
+    if (counts[o] > 0) lines.push("*" + o + "*: *" + counts[o] + "*");
+  });
+  lines.push("*Total: " + currentRows.length + "*");
+  return lines.join("\n");
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const HINDI_MONTHS = {
+  "01": "जनवरी",
+  "02": "फ़रवरी",
+  "03": "मार्च",
+  "04": "अप्रैल",
+  "05": "मई",
+  "06": "जून",
+  "07": "जुलाई",
+  "08": "अगस्त",
+  "09": "सितंबर",
+  "10": "अक्टूबर",
+  "11": "नवंबर",
+  "12": "दिसंबर"
+};
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function toIsoDate(year, month1to12, day) {
+  const dt = new Date(Date.UTC(year, month1to12 - 1, day));
+  return dt.getUTCFullYear() + "-" + pad2(dt.getUTCMonth() + 1) + "-" + pad2(dt.getUTCDate());
+}
+
+// Duty cycle runs from the 6th of `cycleStartYm` (YYYY-MM) through the 5th of the following month.
+// Automatically adapts to 28, 29, 30, or 31 days in that cycle.
+function getDutyCycleBounds(cycleStartYm) {
+  const parts = String(cycleStartYm || "").split("-").map(Number);
+  if (parts.length !== 2 || !parts[0] || !parts[1]) {
+    return { startDate: "", endDate: "", totalDays: 0, cycleKey: cycleStartYm || "" };
+  }
+  const y = parts[0];
+  const m = parts[1];
+  const startDate = toIsoDate(y, m, 6);
+  const nextY = m === 12 ? y + 1 : y;
+  const nextM = m === 12 ? 1 : m + 1;
+  const endDate = toIsoDate(nextY, nextM, 5);
+  const d1 = Date.UTC(y, m - 1, 6);
+  const d2 = Date.UTC(nextY, nextM - 1, 5);
+  const totalDays = Math.round((d2 - d1) / 86400000) + 1;
+  return { startDate, endDate, totalDays, cycleKey: y + "-" + pad2(m) };
+}
+
+function getDutyCycleKeyForDate(dateStr) {
+  const parts = String(dateStr || "").split("-").map(Number);
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return "";
+  let y = parts[0];
+  let m = parts[1];
+  const day = parts[2];
+  if (day <= 5) {
+    if (m === 1) {
+      y -= 1;
+      m = 12;
+    } else {
+      m -= 1;
+    }
+  }
+  return y + "-" + pad2(m);
+}
+
+function formatDutyCycleLabel(cycleStartYm) {
+  const bounds = getDutyCycleBounds(cycleStartYm);
+  if (!bounds.startDate) return cycleStartYm;
+  const sParts = bounds.startDate.split("-");
+  const eParts = bounds.endDate.split("-");
+  const sShort = parseInt(sParts[2], 10) + "/" + sParts[1] + "/" + sParts[0].slice(-2);
+  const eShort = parseInt(eParts[2], 10) + "/" + eParts[1] + "/" + eParts[0].slice(-2);
+  const sMName = HINDI_MONTHS[sParts[1]] || sParts[1];
+  const eMName = HINDI_MONTHS[eParts[1]] || eParts[1];
+  return sMName + "-" + eMName + " (" + sShort + " से " + eShort + ", " + bounds.totalDays + " दिन)";
+}
+
+function syncReportMonthFilter(all) {
+  const sel = document.getElementById("reportMonthFilter");
+  const infoEl = document.getElementById("monthFilterInfo");
+  if (!sel) return "";
+  const allDates = Object.keys(all).filter(d => Array.isArray(all[d]) && all[d].length > 0).sort();
+  const activeCycle = getDutyCycleKeyForDate(dateInput.value || today);
+  const cycleSet = new Set(allDates.map(d => getDutyCycleKeyForDate(d)).filter(Boolean));
+  if (activeCycle) cycleSet.add(activeCycle);
+  const cycles = Array.from(cycleSet).sort().reverse();
+
+  const prevVal = sel.value;
+  sel.innerHTML = cycles.map(cKey => {
+    const b = getDutyCycleBounds(cKey);
+    const cnt = allDates.filter(d => d >= b.startDate && d <= b.endDate).length;
+    return '<option value="' + escapeHtml(cKey) + '">' + escapeHtml(formatDutyCycleLabel(cKey)) + ' — ' + cnt + '/' + b.totalDays + ' सेव</option>';
+  }).join("");
+
+  if (prevVal && cycles.includes(prevVal)) {
+    sel.value = prevVal;
+  } else if (cycles.includes(activeCycle)) {
+    sel.value = activeCycle;
+  } else if (cycles.length > 0) {
+    sel.value = cycles[0];
+  }
+
+  const chosen = sel.value || activeCycle;
+  const chosenBounds = getDutyCycleBounds(chosen);
+  const chosenCount = allDates.filter(d => d >= chosenBounds.startDate && d <= chosenBounds.endDate).length;
+  if (infoEl) {
+    infoEl.textContent = "चक्र अवधि: " + chosenBounds.startDate + " से " + chosenBounds.endDate + " (" + chosenCount + "/" + chosenBounds.totalDays + " दिन सेव)";
+  }
+  return chosen;
+}
+
+function onReportMonthChange(ym) {
+  renderPdfReports();
+}
+
+function renderPdfReports() {
+  const all = getAllRecords();
+  const selectedCycle = syncReportMonthFilter(all);
+  const bounds = getDutyCycleBounds(selectedCycle);
+  const sortedDates = Object.keys(all)
+    .filter(d => Array.isArray(all[d]) && all[d].length > 0 && (!bounds.startDate || (d >= bounds.startDate && d <= bounds.endDate)))
+    .sort();
+  const matrixRangeLabel = document.getElementById("matrixRangeLabel");
+  const fullRangeLabel = document.getElementById("fullRangeLabel");
+  const specialRangeLabel = document.getElementById("specialRangeLabel");
+  const matrixWrap = document.getElementById("matrixWrap");
+  const fullWrap = document.getElementById("fullMonthlyWrap");
+  const specialWrap = document.getElementById("specialDutyWrap");
+
+  const cycleTitle = selectedCycle ? formatDutyCycleLabel(selectedCycle) : "";
+  if (sortedDates.length === 0) {
+    const noData = cycleTitle ? (cycleTitle + " — कोई सेव डेटा नहीं") : "कोई सेव डेटा नहीं";
+    matrixRangeLabel.textContent = noData;
+    fullRangeLabel.textContent = noData;
+    specialRangeLabel.textContent = noData;
+    const emptyMsg = '<div class="note">चयनित ड्यूटी चक्र (' + escapeHtml(cycleTitle) + ') में कोई सेव रिकॉर्ड नहीं है।</div>';
+    matrixWrap.innerHTML = emptyMsg;
+    fullWrap.innerHTML = emptyMsg;
+    specialWrap.innerHTML = emptyMsg;
+    return;
+  }
+
+  const rangeText = cycleTitle + " | सेव: " + sortedDates[0] + " से " + sortedDates[sortedDates.length - 1] + " (" + sortedDates.length + "/" + bounds.totalDays + " दिन)";
+  matrixRangeLabel.textContent = rangeText;
+  fullRangeLabel.textContent = rangeText;
+  specialRangeLabel.textContent = rangeText;
+
+  const matrixCols = [
+    { key: "Mate", label: "M" },
+    { key: "Keyman", label: "K" },
+    { key: "Chowkidar", label: "Ch" },
+    { key: "Patrolman", label: "P.man" },
+    { key: "Lohar", label: "Bs" },
+    { key: "Painter", label: "P" },
+    { key: "Trolley man", label: "T.man" },
+    { key: "Rest", label: "R" },
+    { key: "Leave", label: "L" },
+    { key: "Holiday", label: "H" },
+    { key: "Sick", label: "S" },
+    { key: "Absent", label: "A" },
+    { key: "D (outstation)", label: "D" },
+    { key: "Work", label: "W" },
+    { key: "__OTHER__", label: "other" }
+  ];
+  const knownKeys = new Set([
+    "Mate", "Keyman", "Chowkidar", "Patrolman", "Lohar", "Painter", "Trolley man",
+    "Rest", "Leave", "Holiday", "Sick", "Absent", "D (outstation)", "Work"
+  ]);
+  const rowKeys = matrixCols.map(c => c.key);
+  const matrixCounts = {};
+  rowKeys.forEach(k => {
+    matrixCounts[k] = {};
+    sortedDates.forEach(d => matrixCounts[k][d] = 0);
+  });
+
+  const EXCLUDED_LAST_PAGE = [
+    "Chandan Kumar",
+    "Raju Kr Manjhi",
+    "Munna Kumar Ram",
+    "Sanjeev Chaudhary",
+    "Shashi Bhushan Kumar"
+  ];
+  const fullStats = {};
+  const specialStats = {};
+  DEFAULT_STAFF.forEach(s => {
+    fullStats[s.name] = { onDuty: 0, offDuty: 0, onDutyEntries: [], offEntries: [] };
+    if (!EXCLUDED_LAST_PAGE.includes(s.name)) {
+      specialStats[s.name] = { Mate: 0, Keyman: 0, Chowkidar: 0, Patrolman: 0, Work: 0, entries: [] };
+    }
+  });
+
+  sortedDates.forEach(dStr => {
+    (all[dStr] || []).forEach(rawR => {
+      const r = normalizeRow(rawR);
+      if (r.off) {
+        if (knownKeys.has(r.off)) {
+          matrixCounts[r.off][dStr] += 1;
+        } else {
+          matrixCounts["__OTHER__"][dStr] += 1;
+        }
+      } else {
+        if (knownKeys.has(r.duty)) {
+          matrixCounts[r.duty][dStr] += 1;
+        } else {
+          matrixCounts["__OTHER__"][dStr] += 1;
+        }
+      }
+
+      if (!fullStats[r.name]) {
+        fullStats[r.name] = { onDuty: 0, offDuty: 0, onDutyEntries: [], offEntries: [] };
+      }
+      if (!EXCLUDED_LAST_PAGE.includes(r.name) && !specialStats[r.name]) {
+        specialStats[r.name] = { Mate: 0, Keyman: 0, Chowkidar: 0, Patrolman: 0, Work: 0, entries: [] };
+      }
+
+      if (isOffDutyStatus(r.off)) {
+        fullStats[r.name].offDuty += 1;
+        fullStats[r.name].offEntries.push({ dateStr: dStr, status: r.off });
+      } else {
+        fullStats[r.name].onDuty += 1;
+        const entryDuty = r.off === "D (outstation)" ? "D (outstation)" : r.duty;
+        const entryLoc = String(r.loc || "").trim();
+        fullStats[r.name].onDutyEntries.push({ dateStr: dStr, duty: entryDuty, loc: entryLoc });
+
+        if (!EXCLUDED_LAST_PAGE.includes(r.name) && specialStats[r.name]) {
+          if (!r.off && specialStats[r.name].hasOwnProperty(r.duty)) {
+            specialStats[r.name][r.duty] += 1;
+          }
+          specialStats[r.name].entries.push({ dateStr: dStr, duty: entryDuty, loc: entryLoc });
+        }
+      }
+    });
+  });
+
+  const colHeaders = matrixCols.map(c => '<th class="num">' + escapeHtml(c.label) + '</th>').join("");
+  const noWorkMeta = getAllNoWorkMeta();
+
+  const getWorkDescForDate = (d) => {
+    const dayRows = (all[d] || []).map(normalizeRow);
+    const activeMate = dayRows.find(r => !r.off && r.duty === "Mate");
+    const activeWorkRows = dayRows.filter(r => !r.off && r.duty === "Work");
+
+    let descParts = [];
+    if (activeWorkRows.length === 0) {
+      const lbl = noWorkMeta[d] || "NO WORK";
+      descParts.push("<strong>" + escapeHtml(lbl) + "</strong>");
+    } else if (activeMate) {
+      const mateLoc = String(activeMate.loc || "").trim();
+      if (mateLoc) {
+        descParts.push(mateLoc);
+      }
+      const otherWorkSet = [];
+      activeWorkRows.forEach(wr => {
+        const wLoc = String(wr.loc || "").trim();
+        if (wLoc && wLoc !== WORK_DEFAULT_LOC && !otherWorkSet.includes(wLoc)) {
+          otherWorkSet.push(wLoc);
+        }
+      });
+      otherWorkSet.forEach(ow => descParts.push(ow));
+      if (descParts.length === 0) {
+        descParts.push("-");
+      } else {
+        descParts = descParts.map(escapeHtml);
+      }
+    } else {
+      const uniqueWorkLocs = [];
+      activeWorkRows.forEach(wr => {
+        const wLoc = String(wr.loc || "").trim();
+        if (wLoc && wLoc !== WORK_DEFAULT_LOC && !uniqueWorkLocs.includes(wLoc)) {
+          uniqueWorkLocs.push(wLoc);
+        }
+      });
+      if (uniqueWorkLocs.length > 0) {
+        descParts = uniqueWorkLocs.map(escapeHtml);
+      } else {
+        descParts.push("-");
+      }
+    }
+    return descParts.join(", ");
+  };
+
+  const matrixRowsHtml = sortedDates.map(d => {
+    let dayCountedSum = 0;
+    const cells = rowKeys.map(k => {
+      const val = (matrixCounts[k] && matrixCounts[k][d]) ? matrixCounts[k][d] : 0;
+      dayCountedSum += val;
+      return '<td class="num">' + val + '</td>';
+    }).join("");
+    const wdHtml = getWorkDescForDate(d);
+    return '<tr>' +
+      '<td class="row-label">' + escapeHtml(d) + '</td>' +
+      cells +
+      '<td class="num"><strong>' + dayCountedSum + '</strong></td>' +
+      '<td>' + wdHtml + '</td>' +
+      '</tr>';
+  }).join("");
+
+  matrixWrap.innerHTML = '<table class="pdf-table">' +
+    '<thead><tr>' +
+    '<th>तारीख़</th>' +
+    colHeaders +
+    '<th class="num">Total</th>' +
+    '<th>काम का विवरण</th>' +
+    '</tr></thead>' +
+    '<tbody>' +
+    matrixRowsHtml +
+    '</tbody></table>';
+
+  const formatFullDate = dStr => {
+    const parts = String(dStr || "").split("-");
+    if (parts.length !== 3) return dStr;
+    return parts[2] + "/" + parts[1] + "/" + parts[0].slice(-2);
+  };
+  const formatDayOnly = dStr => {
+    const parts = String(dStr || "").split("-");
+    if (parts.length !== 3) return dStr;
+    return String(parseInt(parts[2], 10));
+  };
+
+  // Collect ALL saved dates strictly BEFORE bounds.startDate to calculate carryover duty streak from previous cycle (up to the 5th)
+  const allSavedDatesList = Object.keys(all).filter(d => Array.isArray(all[d]) && all[d].length > 0).sort();
+  const prevDatesBeforeCycle = bounds.startDate
+    ? allSavedDatesList.filter(d => d < bounds.startDate)
+    : [];
+
+  const getCarryOverStreakBeforeCycle = (staffName) => {
+    let carry = 0;
+    for (let idx = prevDatesBeforeCycle.length - 1; idx >= 0; idx--) {
+      const dStr = prevDatesBeforeCycle[idx];
+      const rec = (all[dStr] || []).map(normalizeRow).find(x => x.name === staffName);
+      if (!rec) continue;
+      if (rec.off === "Rest") {
+        // Rest stops the carryover streak
+        break;
+      }
+      if (!isOffDutyStatus(rec.off)) {
+        // On-duty (or D outstation) adds to carryover streak
+        carry += 1;
+      }
+      // Leave/Holiday/Sick/Absent do NOT break the streak and do NOT add to on-duty count
+    }
+    return carry;
+  };
+
+  // Collect Rest dates per staff across sortedDates so only "Rest" breaks an on-duty streak
+  const restDatesByStaff = {};
+  sortedDates.forEach(dStr => {
+    (all[dStr] || []).forEach(rawR => {
+      const r = normalizeRow(rawR);
+      if (r.off === "Rest") {
+        if (!restDatesByStaff[r.name]) restDatesByStaff[r.name] = new Set();
+        restDatesByStaff[r.name].add(dStr);
+      }
+    });
+  });
+
+  const fullRowsHtml = Object.keys(fullStats).map((name, i) => {
+    const st = fullStats[name];
+    const entries = (st.onDutyEntries || []).slice().sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+    const restSet = restDatesByStaff[name] || new Set();
+
+    // Check if staff took Rest in the current cycle BEFORE their first on-duty entry
+    const firstOnDutyDate = entries.length > 0 ? entries[0].dateStr : "";
+    let hitRestBeforeFirstOnDuty = false;
+    if (firstOnDutyDate) {
+      restSet.forEach(rDate => {
+        if (rDate < firstOnDutyDate) hitRestBeforeFirstOnDuty = true;
+      });
+    }
+    const carryFromPrevCycle = (!hitRestBeforeFirstOnDuty) ? getCarryOverStreakBeforeCycle(name) : 0;
+
+    // Split onDutyEntries into streaks whenever a "Rest" date occurs between on-duty entries
+    const streaks = [];
+    let currStreak = [];
+    entries.forEach((entry, idx) => {
+      if (idx > 0) {
+        const prevDate = entries[idx - 1].dateStr;
+        const currDate = entry.dateStr;
+        let hitRestBetween = false;
+        restSet.forEach(rDate => {
+          if (rDate > prevDate && rDate < currDate) {
+            hitRestBetween = true;
+          }
+        });
+        if (hitRestBetween && currStreak.length > 0) {
+          streaks.push(currStreak);
+          currStreak = [];
+        }
+      }
+      currStreak.push(entry);
+    });
+    if (currStreak.length > 0) {
+      streaks.push(currStreak);
+    }
+
+    const formatted = streaks.map((strk, sIdx) => {
+      const isFirstStreak = sIdx === 0;
+      const isOverallLastStreak = sIdx === streaks.length - 1;
+      const baseCarry = isFirstStreak ? carryFromPrevCycle : 0;
+      const totalStreakDays = baseCarry + strk.length;
+
+      const dayLabels = strk.map((entry, eIdx) => {
+        const isLastInStreak = eIdx === strk.length - 1;
+        const lbl = (isOverallLastStreak && isLastInStreak)
+          ? formatFullDate(entry.dateStr)
+          : formatDayOnly(entry.dateStr);
+        const runningDayNum = baseCarry + eIdx + 1;
+        let colorStyle = "";
+        if (runningDayNum >= 18) {
+          colorStyle = "color:#16a34a; font-weight:700;";
+        } else if (runningDayNum >= 12) {
+          colorStyle = "color:#dc2626; font-weight:700;";
+        }
+        if (colorStyle) {
+          return '<span style="' + colorStyle + '">' + escapeHtml(lbl) + '</span>';
+        }
+        return escapeHtml(lbl);
+      });
+
+      const countText = "(" + totalStreakDays + " दिन)";
+      let countStyle = "";
+      if (totalStreakDays >= 18) {
+        countStyle = "color:#16a34a; font-weight:700;";
+      } else if (totalStreakDays >= 12) {
+        countStyle = "color:#dc2626; font-weight:700;";
+      }
+      const countHtml = countStyle
+        ? '<span style="' + countStyle + '">' + escapeHtml(countText) + '</span>'
+        : escapeHtml(countText);
+
+      return dayLabels.join(", ") + " " + countHtml;
+    });
+    const formatFullYearDate = dStr => {
+      const parts = String(dStr || "").split("-");
+      if (parts.length !== 3) return dStr;
+      return parts[2] + "/" + parts[1] + "/" + parts[0];
+    };
+    const isNextCalendarDay = (prevStr, currStr) => {
+      const p = String(prevStr || "").split("-").map(Number);
+      const c = String(currStr || "").split("-").map(Number);
+      if (p.length !== 3 || c.length !== 3) return false;
+      const d1 = Date.UTC(p[0], p[1] - 1, p[2]);
+      const d2 = Date.UTC(c[0], c[1] - 1, c[2]);
+      return Math.round((d2 - d1) / 86400000) === 1;
+    };
+    const formatDateRuns = dateList => {
+      const sorted = Array.from(new Set(dateList)).sort();
+      if (sorted.length === 0) return "";
+      const runs = [];
+      let currRun = [sorted[0]];
+      for (let k = 1; k < sorted.length; k++) {
+        if (isNextCalendarDay(sorted[k - 1], sorted[k])) {
+          currRun.push(sorted[k]);
+        } else {
+          runs.push(currRun);
+          currRun = [sorted[k]];
+        }
+      }
+      runs.push(currRun);
+      return runs.map(run => {
+        if (run.length === 1) return formatFullYearDate(run[0]);
+        const headDays = run.slice(0, -1).map(formatDayOnly);
+        return headDays.join(", ") + ", " + formatFullYearDate(run[run.length - 1]);
+      }).join(", ");
+    };
+    const offSections = [];
+    OFF_ONLY_STATUSES.forEach(statusName => {
+      const sDates = (st.offEntries || [])
+        .filter(oe => oe.status === statusName)
+        .map(oe => oe.dateStr);
+      if (sDates.length > 0) {
+        offSections.push("<strong>" + escapeHtml(statusName) + "</strong> " + escapeHtml(formatDateRuns(sDates)));
+      }
+    });
+    const offCellHtml = st.offDuty > 0
+      ? '<strong>' + st.offDuty + '</strong><br><span class="note">' + offSections.join("<br>") + '</span>'
+      : '0';
+    return '<tr>' +
+      '<td class="num">' + (i + 1) + '</td>' +
+      '<td><strong>' + escapeHtml(name) + '</strong></td>' +
+      '<td class="num">' + st.onDuty + '</td>' +
+      '<td class="num">' + offCellHtml + '</td>' +
+      '<td>' + (formatted.join("<br>") || "-") + '</td>' +
+      '</tr>';
+  }).join("");
+
+  fullWrap.innerHTML = '<table class="pdf-table">' +
+    '<thead><tr>' +
+    '<th class="num">क्र.</th>' +
+    '<th>नाम</th>' +
+    '<th class="num">ड्यूटी (दिन)</th>' +
+    '<th class="num">ऑफ ड्यूटी (दिनांक)</th>' +
+    '<th>ऑन ड्यूटी (दिनांक)</th>' +
+    '</tr></thead>' +
+    '<tbody>' + fullRowsHtml + '</tbody></table>';
+
+  const formatDayNumberOnly = dStr => {
+    const parts = String(dStr || "").split("-");
+    if (parts.length !== 3) return String(dStr || "");
+    return String(parseInt(parts[2], 10));
+  };
+  const isConsecutiveCalendarDay = (prevStr, currStr) => {
+    const p = String(prevStr || "").split("-").map(Number);
+    const c = String(currStr || "").split("-").map(Number);
+    if (p.length !== 3 || c.length !== 3) return false;
+    const d1 = Date.UTC(p[0], p[1] - 1, p[2]);
+    const d2 = Date.UTC(c[0], c[1] - 1, c[2]);
+    return Math.round((d2 - d1) / 86400000) === 1;
+  };
+  const normalizeLocLabel = (dutyName, locVal) => {
+    const trimmed = String(locVal || "").trim();
+    if (!trimmed) return "";
+    if (dutyName === "Keyman" || dutyName === "Patrolman") {
+      const cleanKm = trimmed.replace(/^km\s*/i, "");
+      return "km " + cleanKm;
+    }
+    return trimmed;
+  };
+  const groupConsecutiveDayStrings = dateList => {
+    const sorted = Array.from(new Set(dateList)).sort();
+    if (sorted.length === 0) return [];
+    const runs = [];
+    let curr = [sorted[0]];
+    for (let k = 1; k < sorted.length; k++) {
+      if (isConsecutiveCalendarDay(sorted[k - 1], sorted[k])) {
+        curr.push(sorted[k]);
+      } else {
+        runs.push(curr);
+        curr = [sorted[k]];
+      }
+    }
+    runs.push(curr);
+    return runs;
+  };
+  const formatDayListFromRuns = runs => {
+    return runs.map(run => {
+      const dayNums = run.map(formatDayNumberOnly);
+      return dayNums.join(", ");
+    }).join(", ");
+  };
+
+  const specialNames = Object.keys(specialStats)
+    .filter(name => !EXCLUDED_LAST_PAGE.includes(name))
+    .sort((a, b) => {
+      const ia = SERIAL_ORDER.indexOf(a);
+      const ib = SERIAL_ORDER.indexOf(b);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
+
+  const specialRowsHtml = specialNames.map((name, i) => {
+    const st = specialStats[name];
+    const sortedEntries = (st.entries || []).slice().sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
+    // Group entries globally by duty + location (NOT just consecutive days) so that
+    // the same duty at the same location is never duplicated across separate lines.
+    // - Mate: single section listing all dates with each day's note
+    // - Keyman / Patrolman: grouped by km range (same km => single line with comma-separated dates;
+    //   different km => separate line below)
+    // - Chowkidar: grouped by location (same location => single line with comma-separated dates;
+    //   different location => separate line below)
+    // - Work: ONE single section regardless of whether Mate was present or absent:
+    //   * When with Mate (default): date listed simply as e.g. "6, 7" and note ends with "मेट के साथ"
+    //   * When Mate absent / custom loc: date listed inline as "8 (location)" — no separate Work section
+    const dutyTotals = {};
+    sortedEntries.forEach(e => {
+      dutyTotals[e.duty] = (dutyTotals[e.duty] || 0) + 1;
+    });
+
+    const mateItems = [];
+    const keymanByLoc = new Map();
+    const patrolByLoc = new Map();
+    const chowkByLoc = new Map();
+    const workRuns = [];
+    const otherDutyByName = new Map();
+
+    sortedEntries.forEach(ent => {
+      const dNum = formatDayNumberOnly(ent.dateStr);
+      const rawLoc = String(ent.loc || "").trim();
+
+      if (ent.duty === "Mate") {
+        mateItems.push(rawLoc ? (dNum + " (" + rawLoc + ")") : dNum);
+        return;
+      }
+      if (ent.duty === "Keyman") {
+        const kmLbl = normalizeLocLabel("Keyman", rawLoc);
+        if (!keymanByLoc.has(kmLbl)) keymanByLoc.set(kmLbl, []);
+        keymanByLoc.get(kmLbl).push(ent.dateStr);
+        return;
+      }
+      if (ent.duty === "Patrolman") {
+        const kmLbl = normalizeLocLabel("Patrolman", rawLoc);
+        if (!patrolByLoc.has(kmLbl)) patrolByLoc.set(kmLbl, []);
+        patrolByLoc.get(kmLbl).push(ent.dateStr);
+        return;
+      }
+      if (ent.duty === "Chowkidar") {
+        if (!chowkByLoc.has(rawLoc)) chowkByLoc.set(rawLoc, []);
+        chowkByLoc.get(rawLoc).push(ent.dateStr);
+        return;
+      }
+      if (ent.duty === "Other") {
+        if (!otherDutyByName.has("Other")) otherDutyByName.set("Other", []);
+        otherDutyByName.get("Other").push({ dateStr: dStr, loc: rawLoc });
+        return;
+      }
+      if (ent.duty === "Work") {
+        const isWithMate = !rawLoc || rawLoc === WORK_DEFAULT_LOC;
+        const lastRun = workRuns[workRuns.length - 1];
+        if (isWithMate) {
+          if (lastRun && lastRun.type === "mate") {
+            lastRun.days.push(dNum);
+          } else {
+            workRuns.push({ type: "mate", days: [dNum] });
+          }
+        } else {
+          workRuns.push({ type: "custom", day: dNum, loc: rawLoc });
+        }
+        return;
+      }
+      if (!otherDutyByName.has(ent.duty)) otherDutyByName.set(ent.duty, []);
+      otherDutyByName.get(ent.duty).push(ent.dateStr);
+    });
+
+    const renderedHtmlLines = [];
+
+    if (mateItems.length > 0) {
+      const tot = dutyTotals["Mate"] || mateItems.length;
+      renderedHtmlLines.push(
+        "mate <strong>" + tot + " दिन</strong> " + escapeHtml(mateItems.join(", "))
+      );
+    }
+
+    keymanByLoc.forEach((dates, kmLbl) => {
+      const dStrList = formatDayListFromRuns(groupConsecutiveDayStrings(dates));
+      const inner = kmLbl ? (dStrList + ", " + kmLbl) : dStrList;
+      renderedHtmlLines.push(
+        "keyman <strong>" + dates.length + " दिन</strong> (" + escapeHtml(inner) + ")"
+      );
+    });
+
+    patrolByLoc.forEach((dates, kmLbl) => {
+      const dStrList = formatDayListFromRuns(groupConsecutiveDayStrings(dates));
+      const inner = kmLbl ? (dStrList + ", " + kmLbl) : dStrList;
+      renderedHtmlLines.push(
+        "patrolman <strong>" + dates.length + " दिन</strong> (" + escapeHtml(inner) + ")"
+      );
+    });
+
+    chowkByLoc.forEach((dates, locLbl) => {
+      const dStrList = formatDayListFromRuns(groupConsecutiveDayStrings(dates));
+      const inner = locLbl ? (dStrList + " — " + locLbl) : dStrList;
+      renderedHtmlLines.push(
+        "chowkidar <strong>" + dates.length + " दिन</strong> (" + escapeHtml(inner) + ")"
+      );
+    });
+
+    if (workRuns.length > 0) {
+      const tot = dutyTotals["Work"] || workRuns.reduce((acc, r) => acc + (r.type === "mate" ? r.days.length : 1), 0);
+      const formattedWorkParts = workRuns.map(r => {
+        if (r.type === "mate") {
+          return r.days.join(", ") + " (मेट के साथ)";
+        }
+        return r.day + " (" + r.loc + ")";
+      });
+      renderedHtmlLines.push(
+        "work <strong>" + tot + " दिन</strong> — " + escapeHtml(formattedWorkParts.join(", "))
+      );
+    }
+
+    otherDutyByName.forEach((items, dName) => {
+      if (dName === "Other") {
+        const byOtherLoc = new Map();
+        items.forEach(it => {
+          const k = it.loc || "";
+          if (!byOtherLoc.has(k)) byOtherLoc.set(k, []);
+          byOtherLoc.get(k).push(it.dateStr);
+        });
+        byOtherLoc.forEach((dList, locStr) => {
+          const dStrList = formatDayListFromRuns(groupConsecutiveDayStrings(dList));
+          const inner = locStr ? (dStrList + ", " + locStr) : dStrList;
+          renderedHtmlLines.push(
+            "other <strong>" + dList.length + " दिन</strong> (" + escapeHtml(inner) + ")"
+          );
+        });
+      } else {
+        const dateOnlyList = items.map(it => typeof it === "string" ? it : it.dateStr);
+        const dStrList = formatDayListFromRuns(groupConsecutiveDayStrings(dateOnlyList));
+        renderedHtmlLines.push(
+          escapeHtml(dName.toLowerCase()) + " <strong>" + dateOnlyList.length + " दिन</strong> (" + escapeHtml(dStrList) + ")"
+        );
+      }
+    });
+
+    const noteText = renderedHtmlLines.length > 0 ? renderedHtmlLines.join("<br>") : "-";
+    return '<tr>' +
+      '<td class="num">' + (i + 1) + '</td>' +
+      '<td><strong>' + escapeHtml(name) + '</strong></td>' +
+      '<td>' + noteText + '</td>' +
+      '</tr>';
+  }).join("");
+
+  specialWrap.innerHTML = '<table class="pdf-table">' +
+    '<thead><tr>' +
+    '<th class="num">क्र.</th>' +
+    '<th>नाम</th>' +
+    '<th>नोट्स (कुल दिन व लोकेशन)</th>' +
+    '</tr></thead>' +
+    '<tbody>' + specialRowsHtml + '</tbody></table>';
+}
+
+function toggleNameWiseDuty() {
+  const bodyEl = document.getElementById("bodyNameWiseDuty");
+  const btnEl = document.getElementById("btnNameWiseDuty");
+  if (!bodyEl) return;
+  const nextOpen = !bodyEl.classList.contains("open");
+  bodyEl.classList.toggle("open", nextOpen);
+  if (btnEl) {
+    btnEl.textContent = nextOpen ? "नाम के अनुसार ड्यूटी छिपाएं" : "नाम के अनुसार ड्यूटी देखें";
+  }
+}
+
+function getPatrolmanGroups() {
+  const activePatrol = currentRows.filter(r => !r.off && r.duty === "Patrolman");
+  const groups = [];
+  const byLoc = {};
+  activePatrol.forEach(r => {
+    const key = (r.loc || "").trim() || "__NO_LOC__";
+    if (!byLoc[key]) byLoc[key] = [];
+    byLoc[key].push(r);
+  });
+
+  Object.keys(byLoc).forEach(key => {
+    const members = byLoc[key];
+    for (let i = 0; i < members.length; i += 2) {
+      const pair = members.slice(i, i + 2);
+      const kmText = key === "__NO_LOC__" ? "" : key;
+      groups.push({
+        names: pair.map(p => p.name).join(", "),
+        km: kmText,
+        status: pair.map(p => p.off ? p.off : "On Duty").join(" / "),
+        isOff: false
+      });
+    }
+  });
+
+  currentRows.filter(r => r.off && r.duty === "Patrolman").forEach(r => {
+    groups.push({
+      names: r.name,
+      km: (r.loc || "").trim(),
+      status: r.off,
+      isOff: true
+    });
+  });
+
+  return groups;
+}
+
+function buildDetailedNameDutyList() {
+  const dutyOrder = ["Mate", "Keyman", "Patrolman", "Lohar", "Trolley man", "Painter", "Other", "Chowkidar", "Work"];
+  const lines = ["*नाम के अनुसार ड्यूटी (" + dateInput.value + ")*"];
+
+  dutyOrder.forEach(d => {
+    const matching = currentRows.filter(r => !r.off && r.duty === d);
+    if (d !== "Work" && matching.length === 0) return;
+
+    lines.push("*" + d + " (" + matching.length + ")* :");
+
+    if (d === "Patrolman") {
+      const pGroups = getPatrolmanGroups().filter(g => !g.isOff);
+      pGroups.forEach(g => {
+        const kmPart = g.km ? " (" + g.km + ")" : "";
+        lines.push(" - " + g.names + kmPart);
+      });
+    } else {
+      matching.forEach(r => {
+        if (d === "Keyman" || d === "Chowkidar" || d === "Other") {
+          const locVal = (r.loc || "").trim();
+          const locPart = locVal ? " (" + locVal + ")" : "";
+          lines.push(" - " + r.name + locPart);
+        } else {
+          lines.push(" - " + r.name);
+        }
+      });
+    }
+  });
+
+  const outstationDetRows = currentRows.filter(r => r.off === "D (outstation)");
+  if (outstationDetRows.length > 0) {
+    lines.push("*D (outstation) (" + outstationDetRows.length + ")* :");
+    outstationDetRows.forEach(r => {
+      const locVal = r.loc === WORK_DEFAULT_LOC ? "" : String(r.loc || "").trim();
+      const locPart = locVal ? " (" + locVal + ")" : "";
+      lines.push(" - " + r.name + locPart);
+    });
+  }
+
+  const allOffRows = currentRows.filter(r => isOffDutyStatus(r.off));
+  if (allOffRows.length > 0) {
+    lines.push("*NOT IN DUTY (" + allOffRows.length + ")* :");
+  }
+
+  const offBreakdownOrder = ["Rest", "Leave", "Holiday", "Sick", "Absent"];
+  offBreakdownOrder.forEach(st => {
+    const stRows = currentRows.filter(r => r.off === st);
+    if (stRows.length === 0) return;
+    lines.push("*" + st + " (" + stRows.length + ")* :");
+    stRows.forEach(r => {
+      lines.push(" - " + r.name);
+    });
+  });
+
+  return lines.join("\n");
+}
+
+function copyDetailedNameDuty() {
+  if (!isCurrentDateSaved()) return;
+  const text = buildDetailedNameDutyList();
+  const statusEl = document.getElementById("copyDetailedStatus");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (statusEl) statusEl.textContent = "नाम के अनुसार ड्यूटी लिस्ट कॉपी हो गई।";
+    }).catch(() => {
+      fallbackCopyText(text, statusEl);
+    });
+  } else {
+    fallbackCopyText(text, statusEl);
+  }
+}
+
+function shareDetailedNameDutyWhatsApp() {
+  if (!isCurrentDateSaved()) return;
+  const msg = encodeURIComponent(buildDetailedNameDutyList());
+  window.open("https://wa.me/?text=" + msg, "_blank");
+}
+
+function renderNameWiseDuty() {
+  const wrap = document.getElementById("nameWiseDutyWrap");
+  const preview = document.getElementById("detailedNameDutyPreview");
+  if (preview) {
+    preview.textContent = buildDetailedNameDutyList();
+  }
+  if (!wrap) return;
+
+  const dutyOrder = ["Mate", "Keyman", "Patrolman", "Lohar", "Trolley man", "Painter", "Other", "Chowkidar", "Work"];
+  const boxes = [];
+
+  dutyOrder.forEach(d => {
+    const matching = currentRows.filter(r => !r.off && r.duty === d);
+    if (d !== "Work" && matching.length === 0) return;
+
+    let itemsHtml = "";
+    if (d === "Patrolman") {
+      const pGroups = getPatrolmanGroups().filter(g => !g.isOff);
+      itemsHtml = pGroups.map(g => {
+        const wmHtml = g.km ? ' <span class="loc-watermark">(' + escapeHtml(g.km) + ')</span>' : "";
+        return '<div class="name-status-item">' +
+          '<span>' + escapeHtml(g.names) + wmHtml + '</span>' +
+          '<span class="status-pill">' + escapeHtml(g.status) + '</span>' +
+          '</div>';
+      }).join("");
+    } else {
+      itemsHtml = matching.map(r => {
+        const locVal = (r.loc || "").trim();
+        const wmHtml = ((d === "Keyman" || d === "Chowkidar" || d === "Other") && locVal)
+          ? ' <span class="loc-watermark">(' + escapeHtml(locVal) + ')</span>'
+          : "";
+        return '<div class="name-status-item">' +
+          '<span>' + escapeHtml(r.name) + wmHtml + '</span>' +
+          '<span class="status-pill">On Duty</span>' +
+          '</div>';
+      }).join("");
+    }
+
+    boxes.push(
+      '<div class="name-duty-box">' +
+      '<div class="name-duty-head">' + escapeHtml(d) + ' (' + matching.length + ')</div>' +
+      itemsHtml +
+      '</div>'
+    );
+  });
+
+  const outstationRows = currentRows.filter(r => r.off === "D (outstation)");
+  if (outstationRows.length > 0) {
+    const outHtml = outstationRows.map(r => {
+      const locVal = r.loc === WORK_DEFAULT_LOC ? "" : String(r.loc || "").trim();
+      const wmHtml = locVal ? ' <span class="loc-watermark">(' + escapeHtml(locVal) + ')</span>' : "";
+      return '<div class="name-status-item">' +
+        '<span>' + escapeHtml(r.name) + wmHtml + '</span>' +
+        '</div>';
+    }).join("");
+    boxes.push(
+      '<div class="name-duty-box">' +
+      '<div class="name-duty-head">D (outstation) (' + outstationRows.length + ')</div>' +
+      outHtml +
+      '</div>'
+    );
+  }
+
+  const notInDutyRows = currentRows.filter(r => isOffDutyStatus(r.off));
+  if (notInDutyRows.length > 0) {
+    const notHtml = notInDutyRows.map(r => {
+      return '<div class="name-status-item">' +
+        '<span>' + escapeHtml(r.name) + '</span>' +
+        '<span class="status-pill is-off-pill">' + escapeHtml(r.off) + '</span>' +
+        '</div>';
+    }).join("");
+    boxes.push(
+      '<div class="name-duty-box">' +
+      '<div class="name-duty-head">NOT IN DUTY (' + notInDutyRows.length + ')</div>' +
+      notHtml +
+      '</div>'
+    );
+  }
+
+  wrap.innerHTML = boxes.join("") || '<div class="note">कोई एंट्री उपलब्ध नहीं है।</div>';
+}
+
+function isCurrentDateSaved() {
+  const all = getAllRecords();
+  const dVal = dateInput.value;
+  return Boolean(dVal && Array.isArray(all[dVal]) && all[dVal].length > 0);
+}
+
+function updateSaveDependentButtonsUi() {
+  const saved = isCurrentDateSaved();
+  const btnIds = ["btnWaBold", "btnWaDetail"];
+  btnIds.forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.disabled = !saved;
+    btn.classList.toggle("action-btn-blurred", !saved);
+    btn.title = saved ? "" : "पहले काम सेव करें (सेव करने के बाद ही सक्रिय होगा)";
+  });
+}
+
+function renderSummary() {
+  updateSaveDependentButtonsUi();
+  const sumEl = document.getElementById("summaryPreview");
+  if (sumEl) {
+    sumEl.textContent = buildSummaryText();
+  }
+  const boldBox = document.getElementById("boldSectionPreview");
+  if (boldBox) {
+    boldBox.textContent = buildBoldSectionList();
+  }
+  renderNameWiseDuty();
+  const allRecs = getAllRecords();
+  const savedKeys = Object.keys(allRecs).filter(d => Array.isArray(allRecs[d]) && allRecs[d].length > 0);
+  const curCycle = getDutyCycleKeyForDate(dateInput.value || today);
+  const curBounds = getDutyCycleBounds(curCycle);
+  const monthSavedCount = savedKeys.filter(d => d >= curBounds.startDate && d <= curBounds.endDate).length;
+  document.getElementById("savedDaysCount").textContent = "इस महीने सेव: " + monthSavedCount + " दिन (कुल: " + savedKeys.length + ")";
+  renderPdfReports();
+}
+
+function render() {
+  const box = document.getElementById("staffList");
+  box.innerHTML = "";
+  currentRows.forEach((r, idx) => {
+    const div = document.createElement("div");
+    div.className = "staff-row" + (r.off ? " is-off" : "");
+
+    const offOpts = OFF_STATUSES.map(o => '<option value="' + o + '" ' + (r.off === o ? "selected" : "") + '>' + (o || "On Duty") + '</option>').join("");
+    const availDuties = getAvailableDuties(idx);
+    const dutyOpts = availDuties.map(d => '<option value="' + d + '" ' + (r.duty === d ? "selected" : "") + '>' + d + '</option>').join("");
+
+    let locHtml = '<span class="note" style="padding-left:4px;">—</span>';
+    if (NO_LOC_DUTIES.includes(r.duty)) {
+      r.loc = "";
+      locHtml = '<span class="note" style="padding-left:4px;">—</span>';
+    } else if (r.duty === "Mate") {
+      const trimmedMate = String(r.loc || "").trim();
+      const missingMate = !r.off && !trimmedMate;
+      const mateHint = missingMate ? '<div class="req-hint">डिटेल्स भरना अनिवार्य है</div>' : '';
+      locHtml = '<div><input type="text" class="' + (missingMate ? "req-missing" : "") + '" required placeholder="श्रीमान आज आपने क्या किया ? *" value="' + escapeHtml(r.loc || "") + '" ' + (r.off ? "disabled" : "") + ' onchange="onLocChange(' + idx + ', this.value)">' + mateHint + '</div>';
+    } else if (r.duty === "Other") {
+      const trimmedOther = String(r.loc || "").trim();
+      const missingOtherDuty = !r.off && !trimmedOther;
+      const otherHint = missingOtherDuty ? '<div class="req-hint">कहां काम किया है? भरना अनिवार्य है</div>' : '';
+      locHtml = '<div><input type="text" class="' + (missingOtherDuty ? "req-missing" : "") + '" required placeholder="कहां काम किया है? *" value="' + escapeHtml(r.loc || "") + '" ' + (r.off ? "disabled" : "") + ' onchange="onLocChange(' + idx + ', this.value)">' + otherHint + '</div>';
+    } else if (r.duty === "Work") {
+      const mateActive = isAnyMateActive();
+      const activeWorkCount = currentRows.filter(x => !x.off && x.duty === "Work").length;
+      if (!mateActive && r.loc === WORK_DEFAULT_LOC) {
+        r.loc = "";
+      }
+      if (!mateActive && activeWorkCount === 1 && !r.off) {
+        r.customMode = true;
+      }
+      const isOther = Boolean(r.customMode) || (Boolean(r.loc) && r.loc !== WORK_DEFAULT_LOC);
+      if (mateActive && !isOther && r.off !== "D (outstation)") {
+        r.loc = WORK_DEFAULT_LOC;
+      }
+      const customWorkVal = r.loc === WORK_DEFAULT_LOC ? "" : String(r.loc || "");
+      const missingWork = !r.off && ((isOther && !customWorkVal.trim()) || (!mateActive && !customWorkVal.trim()));
+      const firstOptHtml = mateActive
+        ? '<option value="' + WORK_DEFAULT_LOC + '"' + (!isOther ? " selected" : "") + '>' + WORK_DEFAULT_LOC + '</option>'
+        : '<option value=""' + (!isOther ? " selected" : "") + '>— (मेट अनुपस्थित — अन्य चुनें) —</option>';
+      const workOpts =
+        firstOptHtml +
+        '<option value="__OTHER__"' + (isOther ? " selected" : "") + '>अन्य</option>';
+      const workInput = isOther
+        ? '<input type="text" class="' + (missingWork ? "req-missing" : "") + '" style="margin-top:4px;" required placeholder="कहां ड्यूटी किए हो, किलोमीटर बताओ *" value="' + escapeHtml(customWorkVal) + '" ' + (r.off ? "disabled" : "") + ' onchange="onLocChange(' + idx + ', this.value)">'
+        : '';
+      const workHint = missingWork
+        ? '<div class="req-hint">' + (!mateActive ? "मेट अनुपस्थित हैं — अन्य चुनकर कहां काम किया है भरना अनिवार्य है" : "कहां ड्यूटी किए हो, किलोमीटर बताओ — भरना अनिवार्य है") + '</div>'
+        : '';
+      locHtml = '<div><select class="' + (!mateActive && !isOther && !r.off ? "req-missing" : "") + '" ' + (r.off ? "disabled" : "") + ' onchange="onWorkSelectChange(' + idx + ', this.value)">' +
+        workOpts + '</select>' + workInput + workHint + '</div>';
+    } else if (r.duty === "Keyman") {
+      const fixedKm = FIXED_KEYMAN_KM[r.name];
+      if (fixedKm) {
+        r.loc = fixedKm;
+        locHtml = '<select disabled><option value="' + fixedKm + '" selected>' + fixedKm + ' (Fixed)</option></select>';
+      } else {
+        const kmOpts = getAvailableKeymanKms(idx);
+        if (!r.off && kmOpts.length > 0 && !kmOpts.includes(r.loc)) {
+          r.loc = kmOpts[0];
+        }
+        locHtml = '<select ' + (r.off ? "disabled" : "") + ' onchange="onLocChange(' + idx + ', this.value)">' +
+          kmOpts.map(k => '<option value="' + k + '" ' + (r.loc === k ? "selected" : "") + '>' + k + '</option>').join("") + '</select>';
+      }
+    } else if (r.duty === "Patrolman") {
+      const pOpts = getAvailablePatrolmanKms(idx);
+      const isOther = Boolean(r.customMode) || (Boolean(r.loc) && !pOpts.includes(r.loc));
+      const trimmedLoc = String(r.loc || "").trim();
+      const missingSel = !r.off && !isOther && !trimmedLoc;
+      const missingOther = !r.off && isOther && !trimmedLoc;
+      const patrolOpts = '<option value=""' + (!isOther && !r.loc ? " selected" : "") + '>कहां पेट्रोलिंग किया है भाई?</option>' +
+        pOpts.map(k => '<option value="' + k + '" ' + (!isOther && r.loc === k ? "selected" : "") + '>' + k + '</option>').join("") +
+        '<option value="__OTHER__"' + (isOther ? " selected" : "") + '>अन्य</option>';
+      const customInput = isOther
+        ? '<input type="text" class="' + (missingOther ? "req-missing" : "") + '" style="margin-top:4px;" placeholder="कहां ड्यूटी किए हैं बताएं" value="' + escapeHtml(pOpts.includes(r.loc) ? "" : r.loc) + '" ' + (r.off ? "disabled" : "") + ' onchange="onLocChange(' + idx + ', this.value)">'
+        : '';
+      const hintHtml = (missingSel || missingOther)
+        ? '<div class="req-hint">' + (pOpts.length === 0 ? "अलर्ट: सभी तय विकल्प भर चुके हैं — अन्य चुन सकते हैं" : "अलर्ट: लोकेशन खाली है") + '</div>'
+        : '';
+      locHtml = '<div><select class="' + (missingSel ? "req-missing" : "") + '" ' + (r.off ? "disabled" : "") + ' onchange="onPatrolmanSelectChange(' + idx + ', this.value)">' +
+        patrolOpts + '</select>' + customInput + hintHtml + '</div>';
+    } else if (r.duty === "Chowkidar") {
+      if (r.name === "Rambir Singh") {
+        r.loc = "Rest house";
+        locHtml = '<select disabled><option value="Rest house" selected>Rest house (Fixed)</option></select>';
+      } else {
+        const cOpts = getAvailableChowkidarLocs(idx);
+        const isOther = Boolean(r.customMode) || (Boolean(r.loc) && !cOpts.includes(r.loc));
+        const trimmedLoc = String(r.loc || "").trim();
+        const missingSel = !r.off && !isOther && !trimmedLoc;
+        const missingOther = !r.off && isOther && !trimmedLoc;
+        const selectOpts = '<option value=""' + (!isOther && !r.loc ? " selected" : "") + '>कहां चौकीदारी किया है भाई?</option>' +
+          cOpts.map(c => '<option value="' + c + '" ' + (!isOther && r.loc === c ? "selected" : "") + '>' + c + '</option>').join("") +
+          '<option value="__OTHER__"' + (isOther ? " selected" : "") + '>अन्य</option>';
+        const customInput = isOther
+          ? '<input type="text" class="' + (missingOther ? "req-missing" : "") + '" style="margin-top:4px;" placeholder="कहां ड्यूटी किए हैं बताएं" value="' + escapeHtml(cOpts.includes(r.loc) ? "" : r.loc) + '" ' + (r.off ? "disabled" : "") + ' onchange="onLocChange(' + idx + ', this.value)">'
+          : '';
+        const hintHtml = (missingSel || missingOther)
+          ? '<div class="req-hint">' + (cOpts.length === 0 ? "अलर्ट: सभी तय विकल्प भर चुके हैं — अन्य चुन सकते हैं" : "अलर्ट: लोकेशन खाली है") + '</div>'
+          : '';
+        locHtml = '<div><select class="' + (missingSel ? "req-missing" : "") + '" ' + (r.off ? "disabled" : "") + ' onchange="onChowkidarSelectChange(' + idx + ', this.value)">' +
+          selectOpts + '</select>' + customInput + hintHtml + '</div>';
+      }
+    }
+
+    const isAbsent = r.off === "Absent";
+    const isOutstation = r.off === "D (outstation)";
+    const isBlankOff = Boolean(r.off) && !isOutstation;
+    const nameCls = "name" + (r.name === "Aman Kumar ✨" ? " aman-credit" : "") + (isAbsent ? " absent-name" : "");
+    let dutyCls = "duty-normal";
+    if (!r.off && r.duty === "Work") {
+      dutyCls = "duty-work-green";
+    } else if (!r.off && r.duty === "Patrolman") {
+      dutyCls = "duty-patrol-red";
+    } else if (!r.off && r.duty === "Chowkidar") {
+      dutyCls = "duty-chowkidar-blue";
+    } else if (!r.off && NO_LOC_DUTIES.includes(r.duty)) {
+      dutyCls = "duty-plain-black";
+    }
+    let dutyHtml = '';
+    if (isBlankOff) {
+      dutyHtml = '<select class="' + dutyCls + '" disabled><option value="" selected></option></select>';
+    } else if (isOutstation) {
+      dutyHtml = '<select class="duty-normal" disabled><option value="₹₹₹₹₹₹" selected>₹₹₹₹₹₹</option></select>';
+    } else {
+      dutyHtml = '<select class="' + dutyCls + '" onchange="onDutyChange(' + idx + ', this.value)">' + dutyOpts + '</select>';
+    }
+    const offMsg = r.off && OFF_MESSAGES[r.off] ? OFF_MESSAGES[r.off] : "";
+    let finalLocHtml = locHtml;
+    if (isOutstation) {
+      const outVal = r.loc === WORK_DEFAULT_LOC ? "" : (r.loc || "");
+      finalLocHtml = '<input type="text" placeholder="कहां चले गए हैं भाई आप?" value="' + escapeHtml(outVal) + '" onchange="onLocChange(' + idx + ', this.value)">';
+    } else if (offMsg) {
+      finalLocHtml = '<div class="absent-gag no-print" aria-hidden="true">' + escapeHtml(offMsg) + '</div>';
+    }
+    const meta = getStaffMeta(r.name);
+    const degWmHtml = meta && meta.deg ? '<span class="entry-deg-wm" aria-hidden="true">' + escapeHtml(meta.deg) + '</span>' : '';
+    const subWmHtml = meta ? '<div class="entry-sub-wm" aria-hidden="true">PF No.: ' + escapeHtml(meta.pf) + ' | DOA.: ' + escapeHtml(meta.doa) + '</div>' : '';
+    div.innerHTML =
+      '<span class="idx">' + (idx + 1) + '.</span>' +
+      '<div class="' + nameCls + '"><div>' + escapeHtml(r.name) + degWmHtml + '</div>' + subWmHtml + '</div>' +
+      '<select ' + (isDayLocked ? "disabled " : "") + 'onchange="onOffChange(' + idx + ', this.value)">' + offOpts + '</select>' +
+      dutyHtml +
+      finalLocHtml;
+    if (isDayLocked) {
+      div.querySelectorAll("select, input").forEach(el => {
+        el.disabled = true;
+      });
+    }
+    box.appendChild(div);
+  });
+  document.getElementById("totalBadge").textContent = "Total: " + currentRows.length;
+  updateEditButtonUi();
+  renderSummary();
+}
+
+function buildSaveReviewHtml(rows) {
+  const activeRows = rows.filter(r => !r.off);
+  const offRows = rows.filter(r => Boolean(r.off));
+
+  let serialCounter = 1;
+  const rowsHtml = [];
+
+  const getBadgeHtml = (r) => {
+    if (r.off) {
+      return '<span style="font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#fee2e2; color:#991b1b; white-space:nowrap;">' + escapeHtml(r.off) + '</span>';
+    }
+    if (r.duty === "Keyman") {
+      return '<span style="font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#e0f2fe; color:#0f4c81; white-space:nowrap;">Keyman</span>';
+    }
+    if (r.duty === "Mate") {
+      return '<span style="font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#e0f2fe; color:#0f4c81; white-space:nowrap;">Mate</span>';
+    }
+    if (NO_LOC_DUTIES.includes(r.duty)) {
+      // Lohar, Painter, Trolley man: NO background color, NO blue font — plain black font only
+      return '<span style="font-size:12px; font-weight:600; color:#000000; background:transparent; padding:1px 4px; white-space:nowrap;">' + escapeHtml(r.duty) + '</span>';
+    }
+    if (r.duty === "Patrolman") {
+      return '<span style="font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; background:#ffffff; border:1.5px solid #dc2626; color:#b91c1c; white-space:nowrap;">Patrolman</span>';
+    }
+    if (r.duty === "Chowkidar") {
+      return '<span style="font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; background:#ffffff; border:1.5px solid #0284c7; color:#0369a1; white-space:nowrap;">Chowkidar</span>';
+    }
+    if (r.duty === "Work") {
+      return '<span style="font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#dcfce7; color:#14532d; white-space:nowrap;">Work</span>';
+    }
+    return '<span style="font-size:11.5px; font-weight:600; color:#000000; white-space:nowrap;">' + escapeHtml(r.duty || "On Duty") + '</span>';
+  };
+
+  const renderRow = (r) => {
+    const locVal = r.off ? "" : String(r.loc || "").trim();
+    const locPart = locVal ? (' <span style="color:#334155; font-weight:500;">— ' + escapeHtml(locVal) + '</span>') : "";
+    return '<div class="save-modal-row">' +
+      '<span><strong>' + (serialCounter++) + '. ' + escapeHtml(r.name) + '</strong>' + locPart + '</span>' +
+      getBadgeHtml(r) +
+      '</div>';
+  };
+
+  // Sequence: Mate -> Keyman -> Lohar -> Painter -> Trolley man
+  ["Mate", "Keyman", "Lohar", "Painter", "Trolley man"].forEach(dName => {
+    activeRows.filter(r => r.duty === dName).forEach(r => {
+      rowsHtml.push(renderRow(r));
+    });
+  });
+
+  // Patrolman in sequence (grouped by same KM together)
+  const patrolRows = activeRows.filter(r => r.duty === "Patrolman");
+  const patrolKmOrder = [];
+  const patrolByKm = {};
+  patrolRows.forEach(r => {
+    const k = String(r.loc || "").trim();
+    if (!patrolByKm[k]) {
+      patrolByKm[k] = [];
+      patrolKmOrder.push(k);
+    }
+    patrolByKm[k].push(r);
+  });
+  patrolKmOrder.forEach(k => {
+    patrolByKm[k].forEach(r => rowsHtml.push(renderRow(r)));
+  });
+
+  // Chowkidar in sequence (grouped by same location together)
+  const chowkRows = activeRows.filter(r => r.duty === "Chowkidar");
+  const chowkLocOrder = [];
+  const chowkByLoc = {};
+  chowkRows.forEach(r => {
+    const k = String(r.loc || "").trim();
+    if (!chowkByLoc[k]) {
+      chowkByLoc[k] = [];
+      chowkLocOrder.push(k);
+    }
+    chowkByLoc[k].push(r);
+  });
+  chowkLocOrder.forEach(k => {
+    chowkByLoc[k].forEach(r => rowsHtml.push(renderRow(r)));
+  });
+
+  // Work in sequence
+  activeRows.filter(r => r.duty === "Work").forEach(r => {
+    rowsHtml.push(renderRow(r));
+  });
+
+  // Off-duty in sequence: Rest -> Leave -> Holiday -> Sick -> Absent -> D (outstation) / others
+  const offSequence = ["Rest", "Leave", "Holiday", "Sick", "Absent"];
+  offSequence.forEach(st => {
+    offRows.filter(r => r.off === st).forEach(r => {
+      rowsHtml.push(renderRow(r));
+    });
+  });
+  offRows.filter(r => !offSequence.includes(r.off)).forEach(r => {
+    rowsHtml.push(renderRow(r));
+  });
+
+  return rowsHtml.join("") || '<div class="note">कोई एंट्री उपलब्ध नहीं है।</div>';
+}
+
+function buildSaveModalKaamKitabHtml(rows, dateStr) {
+  const cols = [
+    { key: "Mate", label: "M" },
+    { key: "Keyman", label: "K" },
+    { key: "Chowkidar", label: "Ch" },
+    { key: "Patrolman", label: "P.man" },
+    { key: "Lohar", label: "Bs" },
+    { key: "Painter", label: "P" },
+    { key: "Trolley man", label: "T.man" },
+    { key: "Rest", label: "R" },
+    { key: "Leave", label: "L" },
+    { key: "Holiday", label: "H" },
+    { key: "Sick", label: "S" },
+    { key: "Absent", label: "A" },
+    { key: "D (outstation)", label: "D" },
+    { key: "Work", label: "W" },
+    { key: "__OTHER__", label: "other" }
+  ];
+  const known = new Set([
+    "Mate", "Keyman", "Chowkidar", "Patrolman", "Lohar", "Painter", "Trolley man",
+    "Rest", "Leave", "Holiday", "Sick", "Absent", "D (outstation)", "Work"
+  ]);
+  const counts = {};
+  cols.forEach(c => counts[c.key] = 0);
+
+  const normRows = (rows || []).map(normalizeRow);
+  normRows.forEach(r => {
+    if (r.off) {
+      if (known.has(r.off)) counts[r.off] += 1;
+      else counts["__OTHER__"] += 1;
+    } else {
+      if (known.has(r.duty)) counts[r.duty] += 1;
+      else counts["__OTHER__"] += 1;
+    }
+  });
+
+  const totalCount = cols.reduce((s, c) => s + (counts[c.key] || 0), 0);
+  const activeMate = normRows.find(r => !r.off && r.duty === "Mate");
+  const activeWorkRows = normRows.filter(r => !r.off && r.duty === "Work");
+  const noWorkMeta = getAllNoWorkMeta();
+
+  let descParts = [];
+  if (activeWorkRows.length === 0) {
+    const lbl = pendingNoWorkChoice || (noWorkMeta && noWorkMeta[dateStr]) || "NO WORK";
+    descParts.push("<strong>" + escapeHtml(lbl) + "</strong>");
+  } else if (activeMate) {
+    const mateLoc = String(activeMate.loc || "").trim();
+    if (mateLoc) descParts.push(mateLoc);
+    const otherWorkSet = [];
+    activeWorkRows.forEach(wr => {
+      const wLoc = String(wr.loc || "").trim();
+      if (wLoc && wLoc !== WORK_DEFAULT_LOC && !otherWorkSet.includes(wLoc)) {
+        otherWorkSet.push(wLoc);
+      }
+    });
+    otherWorkSet.forEach(ow => descParts.push(ow));
+    descParts = descParts.length > 0 ? descParts.map(escapeHtml) : ["-"];
+  } else {
+    const uniqueWorkLocs = [];
+    activeWorkRows.forEach(wr => {
+      const wLoc = String(wr.loc || "").trim();
+      if (wLoc && wLoc !== WORK_DEFAULT_LOC && !uniqueWorkLocs.includes(wLoc)) {
+        uniqueWorkLocs.push(wLoc);
+      }
+    });
+    descParts = uniqueWorkLocs.length > 0 ? uniqueWorkLocs.map(escapeHtml) : ["-"];
+  }
+
+  const ths = cols.map(c => '<th class="num">' + escapeHtml(c.label) + '</th>').join("");
+  const tds = cols.map(c => '<td class="num">' + (counts[c.key] || 0) + '</td>').join("");
+
+  return '<div class="table-scroll" style="margin-bottom:12px;">' +
+    '<table class="pdf-table" style="margin-top:0;">' +
+    '<thead><tr>' + ths + '<th class="num">Total</th><th>काम का विवरण</th></tr></thead>' +
+    '<tbody><tr>' + tds + '<td class="num"><strong>' + totalCount + '</strong></td><td>' + descParts.join(", ") + '</td></tr></tbody>' +
+    '</table></div>';
+}
+
+function openSaveReviewModal() {
+  const modal = document.getElementById("saveReviewModal");
+  const bodyEl = document.getElementById("saveReviewBody");
+  const dateBadge = document.getElementById("saveReviewDateBadge");
+  if (!modal || !bodyEl) return;
+  if (dateBadge) dateBadge.textContent = "तारीख़: " + dateInput.value;
+  bodyEl.innerHTML = buildSaveModalKaamKitabHtml(currentRows, dateInput.value) + buildSaveReviewHtml(currentRows);
+  modal.classList.add("open");
+}
+
+function backToEditFromModal() {
+  const modal = document.getElementById("saveReviewModal");
+  if (modal) modal.classList.remove("open");
+  isDayLocked = false;
+  updateEditButtonUi();
+  render();
+}
+
+function confirmSaveModalOk() {
+  const modal = document.getElementById("saveReviewModal");
+  if (modal) modal.classList.remove("open");
+  const all = getAllRecords();
+  all[dateInput.value] = JSON.parse(JSON.stringify(currentRows));
+  if (!isAnyoneInWorkDuty(currentRows)) {
+    saveNoWorkMetaForDate(dateInput.value, pendingNoWorkChoice || "NO WORK");
+  } else {
+    saveNoWorkMetaForDate(dateInput.value, "");
+  }
+  const savedToStorage = persistAllRecords(all);
+  const filterSel = document.getElementById("reportMonthFilter");
+  if (filterSel && dateInput.value) {
+    syncReportMonthFilter(all);
+    filterSel.value = getDutyCycleKeyForDate(dateInput.value);
+  }
+  isDayLocked = true;
+  isResetModeActive = false;
+  resetSnapshotRows = null;
+  updateEditButtonUi();
+  const statusEl = document.getElementById("statusMsg");
+  if (statusEl) {
+    statusEl.textContent = savedToStorage
+      ? (dateInput.value + " का रिकॉर्ड सेव व लॉक हो गया (बदलाव के लिए 'एडिट करें' दबाएं)।")
+      : (dateInput.value + " का रिकॉर्ड इस सेशन में सेव हो गया (ब्राउज़र स्टोरेज अनुमति जांचें)।");
+  }
+  render();
+}
+
+const NO_WORK_META_KEY = "unit08_nowork_meta_v1";
+let memoryNoWorkMeta = {};
+let pendingNoWorkChoice = "";
+
+function getAllNoWorkMeta() {
+  try {
+    const raw = localStorage.getItem(NO_WORK_META_KEY);
+    const parsed = JSON.parse(raw || "{}");
+    memoryNoWorkMeta = Object.assign({}, parsed, memoryNoWorkMeta);
+    return Object.assign({}, parsed, memoryNoWorkMeta);
+  } catch (e) {
+    return Object.assign({}, memoryNoWorkMeta);
+  }
+}
+
+function saveNoWorkMetaForDate(dateStr, choice) {
+  const meta = getAllNoWorkMeta();
+  if (choice) {
+    meta[dateStr] = choice;
+  } else {
+    delete meta[dateStr];
+  }
+  memoryNoWorkMeta = Object.assign({}, meta);
+  try {
+    localStorage.setItem(NO_WORK_META_KEY, JSON.stringify(meta));
+  } catch (e) {}
+}
+
+function isAnyoneInWorkDuty(rows) {
+  return (rows || []).some(r => !r.off && (r.duty === "Mate" || r.duty === "Work" || r.duty === "Other"));
+}
+
+function openNoWorkModal() {
+  const modal = document.getElementById("noWorkStatusModal");
+  const dateBadge = document.getElementById("noWorkDateBadge");
+  const errEl = document.getElementById("noWorkChoiceErr");
+  if (!modal) {
+    openSaveReviewModal();
+    return;
+  }
+  if (dateBadge) dateBadge.textContent = "तारीख़: " + dateInput.value;
+  if (errEl) errEl.style.display = "none";
+  const meta = getAllNoWorkMeta();
+  const prevChoice = meta[dateInput.value] || "";
+  document.querySelectorAll('input[name="noWorkChoice"]').forEach(radio => {
+    radio.checked = (radio.value === prevChoice);
+  });
+  modal.classList.add("open");
+}
+
+function cancelNoWorkModal() {
+  const modal = document.getElementById("noWorkStatusModal");
+  if (modal) modal.classList.remove("open");
+}
+
+function confirmNoWorkModal() {
+  const selected = document.querySelector('input[name="noWorkChoice"]:checked');
+  const errEl = document.getElementById("noWorkChoiceErr");
+  if (!selected) {
+    if (errEl) errEl.style.display = "block";
+    return;
+  }
+  pendingNoWorkChoice = selected.value;
+  const modal = document.getElementById("noWorkStatusModal");
+  if (modal) modal.classList.remove("open");
+  openSaveReviewModal();
+}
+
+function saveDay() {
+  if (!dateInput.value) {
+    dateInput.value = new Date().toISOString().slice(0, 10);
+  }
+  if (!validateMandatoryLocations()) return;
+  if (!isAnyoneInWorkDuty(currentRows)) {
+    openNoWorkModal();
+    return;
+  }
+  pendingNoWorkChoice = "";
+  openSaveReviewModal();
+}
+
+const SECTION_MAP = {
+  matrix: { card: "matrixCard", body: "bodyMatrix", btn: "btnToggleMatrix", lbl: "lblMatrix", orientation: "landscape" },
+  full: { card: "fullMonthlyCard", body: "bodyFull", btn: "btnToggleFull", lbl: "lblFull", orientation: "portrait" },
+  special: { card: "specialDutyCard", body: "bodySpecial", btn: "btnToggleSpecial", lbl: "lblSpecial", orientation: "portrait" }
+};
+
+function setPrintPageStyle(orientation) {
+  let styleEl = document.getElementById("dynamicPrintPageStyle");
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = "dynamicPrintPageStyle";
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = "@media print { @page { size: A4 " + orientation + "; margin: 10mm; } }";
+}
+
+function setSectionOpen(key, isOpen) {
+  const cfg = SECTION_MAP[key];
+  if (!cfg) return;
+  const bodyEl = document.getElementById(cfg.body);
+  const btnEl = document.getElementById(cfg.btn);
+  const lblEl = document.getElementById(cfg.lbl);
+  if (bodyEl) bodyEl.classList.toggle("open", isOpen);
+  if (btnEl) btnEl.classList.toggle("active", isOpen);
+  if (lblEl) lblEl.textContent = isOpen ? "छिपाएं" : "खोलें";
+}
+
+function toggleSection(key) {
+  const cfg = SECTION_MAP[key];
+  if (!cfg) return;
+  const bodyEl = document.getElementById(cfg.body);
+  const nextState = !(bodyEl && bodyEl.classList.contains("open"));
+  setSectionOpen(key, nextState);
+}
+
+function printSingleSection(targetKey) {
+  const targetCfg = SECTION_MAP[targetKey];
+  if (!targetCfg) return;
+  renderPdfReports();
+
+  const prevStates = {};
+  Object.keys(SECTION_MAP).forEach(k => {
+    const cfg = SECTION_MAP[k];
+    const bodyEl = document.getElementById(cfg.body);
+    const cardEl = document.getElementById(cfg.card);
+    prevStates[k] = Boolean(bodyEl && bodyEl.classList.contains("open"));
+    if (k === targetKey) {
+      setSectionOpen(k, true);
+      if (cardEl) cardEl.classList.remove("print-hide");
+    } else {
+      if (cardEl) cardEl.classList.add("print-hide");
+    }
+  });
+
+  setPrintPageStyle(targetCfg.orientation);
+
+  const cleanup = () => {
+    Object.keys(SECTION_MAP).forEach(k => {
+      const cfg = SECTION_MAP[k];
+      const cardEl = document.getElementById(cfg.card);
+      if (cardEl) cardEl.classList.remove("print-hide");
+      setSectionOpen(k, prevStates[k]);
+    });
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+}
+
+function printMonthlyPdf() {
+  renderPdfReports();
+  setPrintPageStyle("portrait");
+  const prevStates = {};
+  Object.keys(SECTION_MAP).forEach(k => {
+    const cfg = SECTION_MAP[k];
+    const el = document.getElementById(cfg.body);
+    const cardEl = document.getElementById(cfg.card);
+    if (cardEl) cardEl.classList.remove("print-hide");
+    prevStates[k] = Boolean(el && el.classList.contains("open"));
+    setSectionOpen(k, true);
+  });
+  window.print();
+  Object.keys(SECTION_MAP).forEach(k => {
+    setSectionOpen(k, prevStates[k]);
+  });
+}
+
+function shareWhatsApp() {
+  if (!validateMandatoryLocations()) return;
+  const msg = encodeURIComponent(buildSummaryText());
+  window.open("https://wa.me/?text=" + msg, "_blank");
+}
+
+function downloadHtmlApp() {
+  try {
+    const allSaved = getAllRecords();
+    allSaved[dateInput.value] = JSON.parse(JSON.stringify(currentRows));
+    const embeddedJson = JSON.stringify(allSaved).replace(/<\/script>/gi, "<\\/script>");
+
+    let fullDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    fullDoc = fullDoc.replace(/<style id="dynamicPrintPageStyle">[\s\S]*?<\/style>/gi, "");
+    fullDoc = fullDoc.replace(
+      /let memoryRecordsFallback = \{[\s\S]*?\};/,
+      "let memoryRecordsFallback = " + embeddedJson + ";"
+    );
+
+    const blob = new Blob([fullDoc], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "unit08_duty_tracker.html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+    const statusEl = document.getElementById("statusMsg");
+    if (statusEl) {
+      statusEl.textContent = "unit08_duty_tracker.html आपके फ़ोन के Downloads फ़ोल्डर में सेव हो गई है — अब WhatsApp से भेज सकते हैं।";
+    }
+  } catch (e) {
+    alert("फ़ाइल डाउनलोड करने में त्रुटि: " + e.message);
+  }
+}
+
+function jumpToEntry() {
+  const el = document.getElementById("entrySectionCard");
+  if (el) {
+    el.style.display = "block";
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+dateInput.addEventListener("change", () => {
+  const filterSel = document.getElementById("reportMonthFilter");
+  if (filterSel && dateInput.value) {
+    const all = getAllRecords();
+    syncReportMonthFilter(all);
+    filterSel.value = getDutyCycleKeyForDate(dateInput.value);
+  }
+  loadDay(dateInput.value);
+});
+
+// ===== SUPABASE ONLINE SYNC =====
+const SUPABASE_URL = 'https://lmixcizlvqpknzlikfpc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable__tWGGukQxicCOj93ZlKXhw_IoMtrWM1';
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function syncFromSupabase() {
+  const statusEl = document.getElementById("statusMsg");
+  if (statusEl) statusEl.textContent = "ऑनलाइन डेटा लोड हो रहा है...";
+  try {
+    const { data, error } = await sbClient
+      .from('unit08_daily_data')
+      .select('duty_date, records, no_work_meta');
+    if (error) throw error;
+
+    const all = {};
+    const meta = {};
+    (data || []).forEach(row => {
+      if (row.duty_date && Array.isArray(row.records)) all[row.duty_date] = row.records;
+      if (row.duty_date && row.no_work_meta) meta[row.duty_date] = row.no_work_meta;
+    });
+
+    memoryRecordsFallback = all;
+    memoryNoWorkMeta = meta;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(all)); } catch (e) {}
+    try { localStorage.setItem(NO_WORK_META_KEY, JSON.stringify(meta)); } catch (e) {}
+
+    loadDay(dateInput.value || today);
+    if (statusEl) statusEl.textContent = "ऑनलाइन डेटा सिंक हो गया ✅";
+  } catch (err) {
+    console.error("Supabase load error:", err);
+    if (statusEl) statusEl.textContent = "ऑनलाइन डेटा लोड नहीं हो सका (इंटरनेट जांचें)।";
+  }
+}
+
+const _origConfirmSaveModalOk = confirmSaveModalOk;
+confirmSaveModalOk = async function() {
+  _origConfirmSaveModalOk();
+  const dStr = dateInput.value;
+  const noWorkVal = !isAnyoneInWorkDuty(currentRows) ? (pendingNoWorkChoice || "NO WORK") : "";
+  const statusEl = document.getElementById("statusMsg");
+  if (statusEl) statusEl.textContent = "ऑनलाइन डेटा लोड नहीं हो सका (इंटरनेट जांचें)।";
+  }
+}
+
+const _origConfirmSaveModalOk = confirmSaveModalOk;
+confirmSaveModalOk = async function() {
+  _origConfirmSaveModalOk();
+  const dStr = dateInput.value;
+  const noWorkVal = !isAnyoneInWorkDuty(currentRows) ? (pendingNoWorkChoice || "NO WORK") : "";
+  const statusEl = document.getElementById("statusMsg");
+  if (statusEl) statusEl.textContent = "ऑनलाइन सेव हो रहा है...";
+  try {
+    const { error } = await sbClient
+      .from('unit08_daily_data')
+      .upsert({
+        duty_date: dStr,
+        records: JSON.parse(JSON.stringify(currentRows)),
+        no_work_meta: noWorkVal || null,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'duty_date' });
+    if (error) throw error;
+    if (statusEl) statusEl.textContent = dStr + " का रिकॉर्ड ऑनलाइन सेव व लॉक हो गया ✅";
+  } catch (err) {
+    console.error("Supabase save error:", err);
+    alert("ऑनलाइन सेव करने में दिक्कत आई: " + (err.message || err));
+  }
+};
+
+loadDay(today);
+syncFromSupabase();
+// ===== END SUPABASE SYNC =====
+</script>
+</body>
+</html>
